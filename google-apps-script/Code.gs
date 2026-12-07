@@ -187,21 +187,27 @@ function sendAutoReply_(d, firstName) {
 const TRAINING_SHEET_NAME = 'Training Class Registrations';
 const TRAINING_HEADERS = ['Timestamp', 'Franchisee First Name', 'Franchisee Last Name',
                           'TBA Office', 'Agent First Name', 'Agent Last Name',
-                          'Agent Email', 'Agent Phone', 'Training Month', 'Status'];
+                          'Agent Email', 'Agent Phone', 'Training Month', 'Status',
+                          'Paid Training ($595)'];   // added last, so older rows stay aligned
 
 function handleTrainingRegistration_(d) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(TRAINING_SHEET_NAME) || ss.insertSheet(TRAINING_SHEET_NAME);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(TRAINING_HEADERS);
-    sheet.getRange(1, 1, 1, TRAINING_HEADERS.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < TRAINING_HEADERS.length) {
+    // a tab created by the earlier version: add the new column heading(s)
+    sheet.getRange(1, 1, 1, TRAINING_HEADERS.length).setValues([TRAINING_HEADERS]);
   }
+  sheet.getRange(1, 1, 1, TRAINING_HEADERS.length).setFontWeight('bold');
+
+  const paid = d.attend_paid_training === 'Yes' ? 'Yes' : 'No';
   sheet.appendRow([
     new Date(),
     d.franchisee_first_name || '', d.franchisee_last_name || '', d.office_name || '',
     d.first_name || '', d.last_name || '', d.email || '', d.phone || '',
-    d.training_month || '', 'Received'
+    d.training_month || '', 'Received', paid
   ]);
 
   const agent = ((d.first_name || '') + ' ' + (d.last_name || '')).trim();
@@ -222,7 +228,8 @@ function handleTrainingRegistration_(d) {
       'Agent:           ' + (agent          || '-'),
       'Agent email:     ' + (d.email        || '-'),
       'Agent phone:     ' + (d.phone        || '-'), '',
-      'Training month:  ' + month, '',
+      'Training month:  ' + month,
+      'Paid training:   ' + (paid === 'Yes' ? 'Yes, wants to attend ($595)' : 'No, not opted in'), '',
       '---', 'Logged in the "' + TRAINING_SHEET_NAME + '" sheet.'
     ].join('\n')
   });
@@ -238,7 +245,8 @@ function handleTrainingRegistration_(d) {
         (d.first_name ? 'Dear ' + d.first_name + ',' : 'Hello,'), '',
         'You have been registered for a TBA training class' +
           (d.office_name ? ' by ' + d.office_name : '') + '.', '',
-        'Month: ' + month, '',
+        'Month: ' + month,
+        'Paid TBA training ($595): ' + (paid === 'Yes' ? 'Yes, you chose to attend' : 'Not selected'), '',
         month === 'TBD'
           ? 'Our team will be in touch to schedule your training class.'
           : 'Our team will email you the class dates and details closer to the time.',

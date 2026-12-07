@@ -1433,3 +1433,46 @@ a.info-item:hover { border-color: var(--line-2); box-shadow: var(--shadow-md); }
 /* keep the section label below the divider, not inside it */
 .field-group legend { float: left; width: 100%; }
 .field-group legend + * { clear: both; }
+
+/* ---------- 26. Paid training toggle ------------------------- */
+.paid-toggle {
+  background: var(--gold-100);
+  border: 1px solid #ead9b2;
+  border-radius: var(--r-md);
+  display: grid;
+  gap: .9rem;
+  padding: 1rem 1.15rem;
+}
+.paid-toggle__info { align-items: baseline; display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; }
+.paid-toggle__info strong { color: var(--green-900); font-size: var(--fs-md); }
+.paid-toggle__info span { color: var(--ink-2); font-size: var(--fs-sm); font-weight: 700; }
+.paid-toggle__info b { color: var(--green-900); font-family: var(--font-serif); font-size: 1.35rem; }
+.paid-toggle__switch { align-items: center; color: var(--ink-2); cursor: pointer; display: flex; font-size: var(--fs-sm); font-weight: 800; gap: .85rem; }
+.switch {
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--line-2);
+  border-radius: 999px;
+  cursor: pointer;
+  flex: none;
+  height: 28px;
+  margin: 0;
+  position: relative;
+  transition: background var(--dur-fast) var(--ease);
+  width: 50px;
+}
+.switch::before {
+  background: var(--white);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(1, 42, 23, .25);
+  content: "";
+  height: 22px;
+  left: 3px;
+  position: absolute;
+  top: 3px;
+  transition: transform var(--dur) var(--ease-spring);
+  width: 22px;
+}
+.switch:checked { background: var(--green-800); }
+.switch:checked::before { transform: translateX(22px); }
+.switch:focus-visible { outline: 3px solid var(--gold-500); outline-offset: 3px; }

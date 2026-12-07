@@ -294,8 +294,9 @@ document.querySelectorAll("[data-contact-form]").forEach((form) => {
       // handler that only stores the standard columns still keeps every answer.
       if (form.hasAttribute("data-summary")) {
         const standard = ["form", "interest", "bot-field", "first_name", "last_name", "email", "phone"];
-        payload.message = Array.from(form.querySelectorAll(".field [name]"))
-          .filter((el) => !standard.includes(el.name) && el.value.trim())
+        payload.message = Array.from(form.querySelectorAll(".field [name], [name][data-label]"))
+          .filter((el) => !standard.includes(el.name) && el.type !== "hidden" &&
+                          (el.type !== "checkbox" || el.checked) && el.value.trim())
           .map((el) => (el.dataset.label || el.closest(".field").querySelector("span").textContent.replace("*", "").trim()) + ": " + el.value.trim())
           .join("\n");
       }

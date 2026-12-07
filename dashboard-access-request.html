@@ -137,6 +137,17 @@
               <fieldset class="field-group">
                 <legend>Training class</legend>
                 <div class="form-grid">
+                  <div class="paid-toggle field--full">
+                    <div class="paid-toggle__info">
+                      <strong>TBA training is paid</strong>
+                      <span>Training fee: <b>$595</b></span>
+                    </div>
+                    <input type="hidden" name="attend_paid_training" value="No" />
+                    <label class="paid-toggle__switch" for="tr-paid">
+                      <input id="tr-paid" class="switch" type="checkbox" role="switch" name="attend_paid_training" value="Yes" data-label="Attending paid training ($595)" />
+                      <span>Yes, I want to attend the paid TBA training ($595)</span>
+                    </label>
+                  </div>
                   <label class="field field--full"><span>Month to attend training class <small style="color:var(--muted);font-weight:700">(optional)</small></span><select id="tr-month" name="training_month" data-label="Training month"><option value="">Not decided yet</option><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option><option>TBD</option></select></label>
                 </div>
               </fieldset>
