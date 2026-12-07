@@ -215,24 +215,7 @@ function handleTrainingRegistration_(d) {
   const month = d.training_month || 'TBD';
 
   // 1) Notify the team
-  sendMail_({
-    to: NOTIFY_EMAIL,
-    replyTo: d.email || NOTIFY_EMAIL,
-    subject: 'Training class registration - ' + (agent || 'new agent') +
-             (d.office_name ? ' (' + d.office_name + ')' : '') + ' - ' + month,
-    name: BRAND_NAME + ' Website',
-    body: [
-      'A new TBA training class registration has come in.', '',
-      'Franchisee:      ' + (franchisee     || '-'),
-      'TBA office:      ' + (d.office_name  || '-'), '',
-      'Agent:           ' + (agent          || '-'),
-      'Agent email:     ' + (d.email        || '-'),
-      'Agent phone:     ' + (d.phone        || '-'), '',
-      'Training month:  ' + month,
-      'Paid training:   ' + (paid === 'Yes' ? 'Yes, wants to attend ($595)' : 'No, not opted in'), '',
-      '---', 'Logged in the "' + TRAINING_SHEET_NAME + '" sheet.'
-    ].join('\n')
-  });
+  sendRegistrationNotice_(d, { agent: agent, franchisee: franchisee, month: month, paid: paid });
 
   // 2) Confirm to the agent
   if (isEmail_(d.email)) {
@@ -258,6 +241,82 @@ function handleTrainingRegistration_(d) {
   }
 
   return json({ ok: true });
+}
+
+/** Team notification for a new business partner registration (HTML + plain text). */
+function sendRegistrationNotice_(d, v) {
+  const esc = function (x) {
+    return String(x == null || x === '' ? '-' : x)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  };
+  const when = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd MMM yyyy, hh:mm a') + ' IST';
+  const sheetUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+  const paidYes = v.paid === 'Yes';
+  const monthText = d.training_month ? d.training_month : 'Not decided yet';
+
+  const row = function (label, value) {
+    return '<tr><td style="padding:7px 0;width:150px;color:#5a6a61;font-size:13px;vertical-align:top">' + label +
+           '</td><td style="padding:7px 0;font-size:14px;font-weight:bold;color:#0f1d16">' + value + '</td></tr>';
+  };
+  const section = function (title, rows) {
+    return '<p style="margin:22px 0 6px;font-size:11px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#8a6d2f">' +
+           title + '</p><table style="border-collapse:collapse;width:100%;border-top:1px solid #e3e9e4">' + rows + '</table>';
+  };
+  const badge = paidYes
+    ? '<span style="display:inline-block;background:#e6f0e9;color:#00502c;border-radius:999px;padding:3px 10px;font-size:13px">Yes, wants to attend ($595)</span>'
+    : '<span style="display:inline-block;background:#f3f3ef;color:#5a6a61;border-radius:999px;padding:3px 10px;font-size:13px">No, not opted in</span>';
+
+  const html =
+    '<div style="margin:0;padding:24px;background:#f1f4f1;font-family:Arial,Helvetica,sans-serif;color:#0f1d16">' +
+      '<div style="max-width:580px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e3e9e4">' +
+        '<div style="background:#013f22;padding:22px 28px">' +
+          '<p style="margin:0 0 4px;font-size:11px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#c9a961">' + esc(BRAND_NAME) + ' website</p>' +
+          '<h1 style="margin:0;font-size:21px;line-height:1.3;color:#ffffff">New Business Partner Registration</h1>' +
+          '<p style="margin:6px 0 0;font-size:13px;color:#cfe0d5">' + esc(v.agent) + ' &middot; ' + esc(d.office_name) + '</p>' +
+        '</div>' +
+        '<div style="padding:6px 28px 26px">' +
+          section('Franchisee',
+            row('Name', esc(v.franchisee)) +
+            row('TBA office', esc(d.office_name))) +
+          section('Agent',
+            row('Name', esc(v.agent)) +
+            row('Personal email', '<a href="mailto:' + esc(d.email) + '" style="color:#00502c">' + esc(d.email) + '</a>') +
+            row('Personal phone', '<a href="tel:' + esc(String(d.phone || '').replace(/\s+/g, '')) + '" style="color:#00502c">' + esc(d.phone) + '</a>')) +
+          section('Training',
+            row('Month', esc(monthText)) +
+            row('Paid training ($595)', badge)) +
+          '<p style="margin:26px 0 0"><a href="' + sheetUrl + '" style="display:inline-block;background:#00502c;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:11px 20px;border-radius:999px">Open the registrations sheet</a></p>' +
+          '<p style="margin:16px 0 0;font-size:12px;color:#8a948e">Submitted ' + esc(when) + '. Reply to this email to contact the agent directly.</p>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  const plain = [
+    'New Business Partner Registration', '',
+    'FRANCHISEE',
+    'Name:           ' + (v.franchisee || '-'),
+    'TBA office:     ' + (d.office_name || '-'), '',
+    'AGENT',
+    'Name:           ' + (v.agent || '-'),
+    'Personal email: ' + (d.email || '-'),
+    'Personal phone: ' + (d.phone || '-'), '',
+    'TRAINING',
+    'Month:          ' + monthText,
+    'Paid training:  ' + (paidYes ? 'Yes, wants to attend ($595)' : 'No, not opted in'), '',
+    'Submitted ' + when,
+    'Registrations sheet: ' + sheetUrl
+  ].join('\n');
+
+  sendMail_({
+    to: NOTIFY_EMAIL,
+    replyTo: d.email || NOTIFY_EMAIL,
+    subject: 'New Business Partner Registration: ' + (v.agent || 'new agent') +
+             (d.office_name ? ' (' + d.office_name + ')' : '') +
+             (paidYes ? ' - Paid training: Yes' : ''),
+    name: BRAND_NAME + ' Website',
+    body: plain,
+    htmlBody: html
+  });
 }
 
 /* ---------- Sending email through Microsoft 365 ---------- */
