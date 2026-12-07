@@ -105,7 +105,7 @@
           <div class="form-card" data-reveal>
             <div class="form-card__head">
               <h2>Registration</h2>
-              <p>All fields are required.</p>
+              <p>Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
             </div>
             <form class="form-stack" name="training-registration" action="dashboard-access-request.html" method="POST"
                   data-contact-form data-summary
@@ -137,7 +137,7 @@
               <fieldset class="field-group">
                 <legend>Training class</legend>
                 <div class="form-grid">
-                  <label class="field field--full"><span>Month to attend training class <em>*</em></span><select id="tr-month" name="training_month" data-label="Training month" required><option value="">Choose a month</option><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option><option>TBD</option></select></label>
+                  <label class="field field--full"><span>Month to attend training class <small style="color:var(--muted);font-weight:700">(optional)</small></span><select id="tr-month" name="training_month" data-label="Training month"><option value="">Not decided yet</option><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option><option>TBD</option></select></label>
                 </div>
               </fieldset>
 
