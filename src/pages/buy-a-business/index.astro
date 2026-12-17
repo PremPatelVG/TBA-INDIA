@@ -1,14 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import ListingCard from '../../components/ListingCard.astro';
-import { LISTINGS, INDUSTRIES, SAMPLE_DATA } from '../../data/listings';
+import IconTemplates from '../../components/IconTemplates.astro';
 
-const listings = [...LISTINGS].sort((a, b) => b.listedOn.localeCompare(a.listedOn));
-const industries = Object.keys(INDUSTRIES)
-  .map((name) => ({ name, count: LISTINGS.filter((l) => l.industry === name).length }))
-  .filter((i) => i.count > 0);
-const states = [...new Set(LISTINGS.map((l) => l.state))].sort();
+// Listings are loaded in the browser from the Google Sheet (src/scripts/listings.js).
+const SAMPLE = import.meta.env.PUBLIC_LISTINGS_SOURCE === 'sample';
 
 const PRICE_STEPS = [
   { v: 5_000_000, label: '₹50 L' }, { v: 10_000_000, label: '₹1 Cr' }, { v: 25_000_000, label: '₹2.5 Cr' },
@@ -18,14 +14,12 @@ const CASH_STEPS = [
   { v: 2_500_000, label: '₹25 L+' }, { v: 5_000_000, label: '₹50 L+' }, { v: 10_000_000, label: '₹1 Cr+' },
   { v: 25_000_000, label: '₹2.5 Cr+' },
 ];
-const robots = SAMPLE_DATA ? 'noindex, nofollow' : 'index, follow';
 ---
 <Base
   title="Businesses for Sale in India | TBA India"
   description="Browse established businesses for sale across India. Filter by industry, location, asking price and cash flow, and request confidential details from a TBA India advisor."
   path="/buy-a-business/"
   active="buy"
-  robots={robots}
 >
   <section class="page-hero listings-hero">
     <div class="container page-hero__inner">
@@ -43,7 +37,6 @@ const robots = SAMPLE_DATA ? 'noindex, nofollow' : 'index, follow';
           <span class="sr-only">Location</span>
           <select id="ls-state-hero" name="state" data-sync="ls-state">
             <option value="">All of India</option>
-            {states.map((s) => <option value={s}>{s}</option>)}
           </select>
         </label>
         <button class="btn btn--gold" type="submit">Search<Icon name="arrow" /></button>
@@ -51,7 +44,7 @@ const robots = SAMPLE_DATA ? 'noindex, nofollow' : 'index, follow';
     </div>
   </section>
 
-  {SAMPLE_DATA && (
+  {SAMPLE && (
     <div class="container">
       <p class="sample-note" role="note"><Icon name="lock" /><span><strong>Sample listings for design review.</strong> These businesses are made up and will be replaced with real listings before launch.</span></p>
     </div>
@@ -65,15 +58,8 @@ const robots = SAMPLE_DATA ? 'noindex, nofollow' : 'index, follow';
           <button class="filters__close" type="button" data-filters-close aria-label="Close filters"><Icon name="x" /></button>
         </div>
 
-        <fieldset class="filter-group">
+        <fieldset class="filter-group" data-industry-options>
           <legend>Industry</legend>
-          {industries.map((ind) => (
-            <label class="check">
-              <input type="checkbox" name="industry" value={ind.name} />
-              <span>{ind.name}</span>
-              <small>{ind.count}</small>
-            </label>
-          ))}
         </fieldset>
 
         <fieldset class="filter-group">
@@ -82,7 +68,6 @@ const robots = SAMPLE_DATA ? 'noindex, nofollow' : 'index, follow';
             <span class="sr-only">State</span>
             <select id="ls-state" name="state">
               <option value="">All of India</option>
-              {states.map((s) => <option value={s}>{s}</option>)}
             </select>
           </label>
         </fieldset>
@@ -132,7 +117,7 @@ const robots = SAMPLE_DATA ? 'noindex, nofollow' : 'index, follow';
 
       <div class="results">
         <div class="results__bar">
-          <p class="results__count" aria-live="polite" data-results-count>{listings.length} businesses for sale</p>
+          <p class="results__count" aria-live="polite" data-results-count>Loading businesses…</p>
           <div class="results__tools">
             <button class="btn btn--ghost btn--sm results__filter-btn" type="button" data-filters-open aria-controls="filters">
               <Icon name="filter" />Filters<span class="results__filter-n" data-filter-count hidden></span>
@@ -154,8 +139,22 @@ const robots = SAMPLE_DATA ? 'noindex, nofollow' : 'index, follow';
           </div>
         </div>
 
-        <div class="biz-grid" data-results data-view-mode="grid">
-          {listings.map((l) => <ListingCard listing={l} headingLevel="h2" />)}
+        <div class="biz-grid" data-results data-view-mode="grid" aria-busy="true">
+          {[1, 2, 3, 4].map(() => (
+            <div class="biz-card biz-card--loading" aria-hidden="true">
+              <div class="biz-card__link"><div class="biz-card__media"></div>
+                <div class="biz-card__body"><span class="skeleton skeleton--sm"></span><span class="skeleton skeleton--lg"></span><span class="skeleton"></span><span class="skeleton skeleton--box"></span></div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <noscript><p class="results__error">Please turn on JavaScript to browse businesses, or call us on +91 95860-09183.</p></noscript>
+
+        <div class="results__empty" data-results-error hidden>
+          <span class="card__icon"><Icon name="phone" /></span>
+          <h2>We could not load the businesses right now.</h2>
+          <p>Please refresh the page in a moment. You can also call us on <a href="tel:+919586009183">+91 95860-09183</a> or email <a href="mailto:indiaops@tbaindia.in">indiaops@tbaindia.in</a>.</p>
+          <button class="btn btn--primary btn--sm" type="button" data-retry>Try again</button>
         </div>
 
         <div class="results__empty" data-results-empty hidden>
@@ -195,6 +194,7 @@ const robots = SAMPLE_DATA ? 'noindex, nofollow' : 'index, follow';
     </div>
   </section>
 
+  <IconTemplates />
   <script>
     import '../../scripts/listings.js';
   </script>

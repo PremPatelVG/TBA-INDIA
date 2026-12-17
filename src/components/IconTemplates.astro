@@ -1,0 +1,8 @@
+---
+// Icons for listings drawn in the browser (see src/scripts/listings-data.js).
+import Icon from './Icon.astro';
+import { INDUSTRIES } from '../data/listings';
+const names = [...new Set([...Object.values(INDUSTRIES).map((i) => i.icon),
+  'briefcase', 'pin', 'arrow', 'check', 'calendar', 'tag', 'shield', 'lock', 'phone', 'arrow-left'])];
+---
+{names.map((name) => <template data-icon={name}><Icon name={name} /></template>)}

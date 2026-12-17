@@ -1,14 +1,51 @@
 /* ============================================================
-   Businesses for sale: search, filters, sort, view and paging.
-   The page is fully rendered without JavaScript; this script only
-   narrows and reorders the cards that are already there.
+   Businesses for sale: loads the listings, then search, filters,
+   sort, view and paging over the cards.
    ============================================================ */
 
-const PAGE_SIZE = 10;
+import { loadListings, cardHTML, esc } from "./listings-data.js";
 
+const PAGE_SIZE = 10;
 const grid = document.querySelector("[data-results]");
-if (grid) {
-  const cards = Array.from(grid.querySelectorAll("[data-listing]"));
+if (grid) start();
+
+async function start() {
+  const countEl = document.querySelector("[data-results-count]");
+  const errorEl = document.querySelector("[data-results-error]");
+  let listings;
+  try {
+    listings = await loadListings();
+  } catch (err) {
+    grid.hidden = true;
+    grid.setAttribute("aria-busy", "false");
+    countEl.textContent = "Businesses for sale";
+    errorEl.hidden = false;
+    errorEl.querySelector("[data-retry]")?.addEventListener("click", () => location.reload());
+    return;
+  }
+
+  grid.innerHTML = listings.map((l) => cardHTML(l, "h2")).join("");
+  grid.setAttribute("aria-busy", "false");
+
+  // industry and location choices come from what is actually listed
+  const industries = {};
+  listings.forEach((l) => { industries[l.industry] = (industries[l.industry] || 0) + 1; });
+  document.querySelector("[data-industry-options]")?.insertAdjacentHTML("beforeend",
+    Object.keys(industries).sort().map((name) => `
+      <label class="check">
+        <input type="checkbox" name="industry" value="${esc(name)}" />
+        <span>${esc(name)}</span>
+        <small>${industries[name]}</small>
+      </label>`).join(""));
+  const states = [...new Set(listings.map((l) => l.state))].sort();
+  document.querySelectorAll("#ls-state, #ls-state-hero").forEach((sel) => {
+    sel.insertAdjacentHTML("beforeend", states.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join(""));
+  });
+
+  setUp(Array.from(grid.querySelectorAll("[data-listing]")));
+}
+
+function setUp(cards) {
   const $ = (sel) => document.querySelector(sel);
   const q = $("#ls-q");
   const stateHero = $("#ls-state-hero");

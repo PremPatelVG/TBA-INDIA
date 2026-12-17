@@ -1924,3 +1924,50 @@ a.info-item:hover { border-color: var(--line-2); box-shadow: var(--shadow-md); }
 }
 .enquiry-card__contact a { align-items: center; color: var(--green-800); display: inline-flex; font-weight: 800; gap: .4rem; }
 .listing-figs .is-text dd { font-family: var(--font-sans); font-size: 1.05rem; line-height: 1.35; padding-top: .3rem; }
+
+/* ---- listings loaded from the Google Sheet ---- */
+.biz-card__media--photo { background: var(--green-100); }
+.biz-card__media--photo img { height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); width: 100%; }
+.biz-card__link:hover .biz-card__media--photo img { transform: scale(1.04); }
+
+.biz-card--loading .biz-card__link { box-shadow: none; }
+.biz-card--loading .biz-card__media { background: var(--green-100); }
+.skeleton {
+  animation: shimmer 1.4s ease-in-out infinite;
+  background: linear-gradient(90deg, var(--green-50) 25%, var(--green-100) 50%, var(--green-50) 75%);
+  background-size: 200% 100%;
+  border-radius: 8px;
+  display: block;
+  height: 14px;
+  width: 80%;
+}
+.skeleton--sm { width: 35%; }
+.skeleton--lg { height: 22px; width: 90%; }
+.skeleton--box { height: 58px; margin-top: .5rem; width: 100%; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.results__error { color: var(--muted); padding: 2rem 0; }
+
+.gallery { display: grid; gap: .75rem; }
+.gallery__main {
+  aspect-ratio: 16 / 9;
+  background: var(--green-100);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.gallery__main img { height: 100%; object-fit: cover; width: 100%; }
+.gallery__thumbs { display: flex; gap: .6rem; overflow-x: auto; padding-bottom: .25rem; }
+.gallery__thumb {
+  aspect-ratio: 4 / 3;
+  background: var(--green-100);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  flex: 0 0 96px;
+  overflow: hidden;
+  padding: 0;
+  transition: border-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.gallery__thumb img { height: 100%; object-fit: cover; width: 100%; }
+.gallery__thumb[aria-pressed="false"] { opacity: .7; }
+.gallery__thumb[aria-pressed="true"] { border-color: var(--gold-600); }
+.gallery__thumb:hover { opacity: 1; }

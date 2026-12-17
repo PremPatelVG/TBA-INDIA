@@ -26,28 +26,29 @@ npm run preview      # serves dist/ to check the build
 | Header, footer, page head | `src/layouts/Base.astro` |
 | Styles | `src/styles/styles.css` |
 | Site scripts (menu, forms, news pop-up) | `src/scripts/main.js` |
-| **Businesses for sale** | `src/data/listings.ts` |
+| **Businesses for sale** | Google Sheet, see below |
 | Images, robots.txt, .htaccess, old-address forwards | `public/` |
 
 ### Listings (businesses for sale)
 
-Each listing gets a card on `/buy-a-business/` and its own page at
-`/buy-a-business/<slug>/`. Listings are kept in a spreadsheet:
+Listings are managed in the Google Sheet that also receives the website
+forms (tab **Listings**, menu **TBA Listings**). The website loads them in
+the visitor's browser from the Apps Script feed (`/exec?listings=1`), so
+adding, editing or removing a listing needs no rebuild or upload. See
+`google-apps-script/LISTINGS-GUIDE.md` for the admins' guide.
 
-1. Fill in `templates/listings-template.xlsx` (one row per business; see its
-   "How to fill" and "Example" sheets; money is in ₹ lakh).
-2. Import it, then build:
+| What | Where |
+|---|---|
+| Listings page | `src/pages/buy-a-business/index.astro` + `src/scripts/listings.js` |
+| One page for every listing | `src/pages/buy-a-business/listing.astro` + `src/scripts/listing-detail.js` |
+| Loading the feed, drawing cards | `src/scripts/listings-data.js` |
+| Industry icons/colours, ₹ formatting | `src/data/listings.ts` |
+| Made-up listings for previews | `src/data/sample-listings.ts` |
 
-   ```bash
-   pip install openpyxl                                  # once
-   python3 scripts/import-listings.py path/to/listings.xlsx
-   npm run build
-   ```
-
-The import checks every row and changes nothing if a row has a problem; it
-lists the problems by row number instead. It updates `src/data/listings.ts`
-and switches off sample mode (`SAMPLE_DATA`), in which the pages show a
-"sample listings" notice and are hidden from search engines.
+Listing addresses look like `/buy-a-business/tba-in-1001-precision-cnc-components-manufacturer/`;
+`.htaccess` serves all of them with the one listing page.
+To build a preview with the sample listings instead of the live sheet:
+`PUBLIC_LISTINGS_SOURCE=sample npm run build`.
 
 ## Deploy
 

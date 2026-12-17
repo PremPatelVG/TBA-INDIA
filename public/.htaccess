@@ -11,6 +11,12 @@ DirectorySlash On
   # (only when the new page exists; the hash part is kept by the browser).
   RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
   RewriteRule ^(.+)\.html$ /$1/ [R=301,L]
+  # every listing address (/buy-a-business/<listing>/) is served by the one
+  # listing page, which loads that business from the Google Sheet
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^buy-a-business/[^/]+/?$ /buy-a-business/listing/index.html [L]
+
   # pages that were renamed
   RewriteRule ^user-agreement\.html$ /ada/ [R=301,L]
 </IfModule>

@@ -426,12 +426,316 @@ function isEmail_(v) {
   return typeof v === 'string' && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim());
 }
 
-/** Opening the /exec URL in a browser confirms the deployment is live. */
-function doGet() {
+/** /exec?listings=1 returns the businesses for sale; plain /exec confirms the deployment is live. */
+function doGet(e) {
+  if (e && e.parameter && e.parameter.listings) {
+    try {
+      const feed = getPublicListings_();   // the admin-only "problems" list stays in the sheet's menu
+      return json({ ok: true, updated: feed.updated, listings: feed.listings });
+    } catch (err) {
+      console.error('Listings feed failed: ' + err);
+      return json({ ok: false, error: 'Listings are unavailable right now.' });
+    }
+  }
   return json({ ok: true, service: BRAND_NAME + ' contact endpoint' });
 }
 
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* =====================================================================
+   BUSINESSES FOR SALE — the website's listings live in this spreadsheet
+   =====================================================================
+   One row per business on the "Listings" tab (the menu "TBA Listings >
+   Set up listings" creates it). Money is in ₹ lakh. The website reads
+   the tab through /exec?listings=1, so changes appear without touching
+   the website:
+     - edits to the sheet show within a minute or two;
+     - Status "Sold" or "Draft" hides a listing; deleting the row removes it.
+   Photos: put them in the Drive folder "TBA Listing Photos" named after
+   the listing ID (TBA-IN-1001.jpg = main photo, TBA-IN-1001-2.jpg,
+   TBA-IN-1001-3.jpg … = more photos), or paste a Drive/image link in
+   the "Photo link" column. Photos become viewable by anyone with the
+   link, because the website shows them publicly. */
+
+const LISTINGS_SHEET = 'Listings';
+const PHOTO_FOLDER_NAME = 'TBA Listing Photos';
+const LISTINGS_CACHE_SECONDS = 120;
+const LISTING_INDUSTRIES = ['Manufacturing', 'Food & Beverage', 'Healthcare', 'Education', 'IT & Software',
+  'Logistics', 'Hospitality', 'Automotive', 'Pharma & Chemicals', 'Textiles & Apparel', 'Franchise resale', 'Retail'];
+const LISTING_STATUSES = ['New', 'Available', 'Under offer', 'Sold', 'Draft'];
+const HIDDEN_STATUSES = ['Sold', 'Draft'];
+const REAL_ESTATE_OPTIONS = ['Leased', 'Owned (included)', 'Owned (optional)'];
+// heading on the sheet -> field the website uses; true = required
+const LISTING_COLUMNS = [
+  ['Listing ID', 'id', true], ['Business title', 'title', true], ['Industry', 'industry', true],
+  ['City', 'city', true], ['State', 'state', true],
+  ['Asking price (₹ lakh)', 'askingPrice', true], ['Annual revenue (₹ lakh)', 'revenue', true],
+  ['Cash flow / EBITDA (₹ lakh)', 'cashFlow', true], ['Year established', 'established', true],
+  ['Employees', 'employees', true], ['Real estate', 'realEstate', true], ['Status', 'status', true],
+  ['Date listed', 'listedOn', true], ['Card summary', 'summary', true], ['Overview', 'overview', true],
+  ['Highlights', 'highlights', true], ['Facilities', 'facilities', false],
+  ['Training & support', 'support', false], ['Financing', 'financing', false],
+  ['Reason for selling', 'reasonForSelling', false], ['Photo link', 'photoLink', false],
+];
+
+/** Spreadsheet menu for the admins. */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('TBA Listings')
+    .addItem('Check listings', 'menuCheckListings')
+    .addItem('Publish changes now', 'menuPublishNow')
+    .addSeparator()
+    .addItem('Set up listings (first time)', 'menuSetUpListings')
+    .addToUi();
+}
+
+/** Any edit on the Listings tab refreshes the website copy. */
+function onEdit(e) {
+  try {
+    if (e && e.range && e.range.getSheet().getName() === LISTINGS_SHEET) clearListingsCache_();
+  } catch (err) { /* never block an edit */ }
+}
+
+function menuPublishNow() {
+  clearListingsCache_();
+  const feed = getPublicListings_();
+  SpreadsheetApp.getUi().alert('Published', feed.listings.length + ' listing(s) are now on the website.' +
+    (feed.problems.length ? '\n\n' + feed.problems.length + ' row(s) were skipped. Use "Check listings" to see why.' : ''),
+    SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+function menuCheckListings() {
+  clearListingsCache_();
+  const feed = getPublicListings_();
+  const ui = SpreadsheetApp.getUi();
+  const msg = feed.listings.length + ' listing(s) are on the website.' +
+    (feed.hidden ? '\n' + feed.hidden + ' hidden (Sold or Draft).' : '') +
+    (feed.problems.length ? '\n\nThese rows are NOT on the website until fixed:\n• ' + feed.problems.join('\n• ')
+                          : '\n\nNo problems found.');
+  ui.alert('Check listings', msg, ui.ButtonSet.OK);
+}
+
+/** First-time setup: creates the Listings tab (with dropdowns) and the photo folder. */
+function menuSetUpListings() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ui = SpreadsheetApp.getUi();
+  let sheet = ss.getSheetByName(LISTINGS_SHEET);
+  if (!sheet) {
+    sheet = ss.insertSheet(LISTINGS_SHEET);
+    const heads = LISTING_COLUMNS.map(function (c) { return c[0] + (c[2] ? ' *' : ''); });
+    sheet.getRange(1, 1, 1, heads.length).setValues([heads])
+      .setFontWeight('bold').setFontColor('#ffffff').setBackground('#013f22').setWrap(true);
+    sheet.setFrozenRows(1);
+    sheet.setFrozenColumns(2);
+    const rows = 500;
+    const col = function (name) { return LISTING_COLUMNS.map(function (c) { return c[0]; }).indexOf(name) + 1; };
+    const list = function (name, values, strict) {
+      sheet.getRange(2, col(name), rows).setDataValidation(SpreadsheetApp.newDataValidation()
+        .requireValueInList(values, true).setAllowInvalid(!strict).build());
+    };
+    list('Industry', LISTING_INDUSTRIES, false);
+    list('Status', LISTING_STATUSES, true);
+    list('Real estate', REAL_ESTATE_OPTIONS, true);
+    ['Asking price (₹ lakh)', 'Annual revenue (₹ lakh)', 'Cash flow / EBITDA (₹ lakh)'].forEach(function (name) {
+      sheet.getRange(2, col(name), rows).setNumberFormat('#,##0.##').setDataValidation(SpreadsheetApp.newDataValidation()
+        .requireNumberGreaterThanOrEqualTo(0).setAllowInvalid(false)
+        .setHelpText('Amount in ₹ lakh, e.g. 850 for ₹8.5 Cr').build());
+    });
+    sheet.getRange(2, col('Date listed'), rows).setNumberFormat('dd-mm-yyyy');
+    sheet.getRange(2, 1, rows, LISTING_COLUMNS.length).setWrap(true).setVerticalAlignment('top');
+    LISTING_COLUMNS.forEach(function (c, i) {
+      sheet.setColumnWidth(i + 1, ['Overview', 'Highlights', 'Card summary'].indexOf(c[0]) >= 0 ? 320 : 140);
+    });
+    sheet.getRange(1, col('Overview')).setNote('Two or three short paragraphs. Press Ctrl+Enter (Mac: Cmd+Enter) twice inside the cell between paragraphs.');
+    sheet.getRange(1, col('Highlights')).setNote('Three to five points, one per line (Ctrl+Enter / Cmd+Enter between them).');
+    sheet.getRange(1, col('Status')).setNote('New = shows a "New listing" badge. Under offer = shows a badge. Sold or Draft = hidden from the website.');
+    sheet.getRange(1, col('Photo link')).setNote('Optional. Usually leave empty and put photos in the "' + PHOTO_FOLDER_NAME + '" Drive folder named after the Listing ID.');
+  }
+  const folder = getPhotoFolder_(true);
+  ui.alert('Listings are set up',
+    'Tab: "' + LISTINGS_SHEET + '" (one row per business, money in ₹ lakh).\n\n' +
+    'Photo folder in your Google Drive: "' + PHOTO_FOLDER_NAME + '"\n' + folder.getUrl() + '\n\n' +
+    'Name photos after the listing ID: TBA-IN-1001.jpg, TBA-IN-1001-2.jpg …\n' +
+    'Then use TBA Listings > Check listings.', ui.ButtonSet.OK);
+}
+
+/* ---------- the feed the website reads ---------- */
+
+function getPublicListings_() {
+  const cache = CacheService.getScriptCache();
+  const cached = readCachedJson_(cache, 'listings_feed');
+  if (cached) return cached;
+  const feed = buildListingsFeed_();
+  writeCachedJson_(cache, 'listings_feed', feed, LISTINGS_CACHE_SECONDS);
+  return feed;
+}
+
+function buildListingsFeed_() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LISTINGS_SHEET);
+  const feed = { ok: true, updated: new Date().toISOString(), listings: [], hidden: 0, problems: [] };
+  if (!sheet || sheet.getLastRow() < 2) return feed;
+  const values = sheet.getRange(1, 1, sheet.getLastRow(), sheet.getLastColumn()).getValues();
+  const heads = values[0].map(function (h) { return String(h).replace(/\s*\*\s*$/, '').trim(); });
+  const index = {};
+  LISTING_COLUMNS.forEach(function (c) { index[c[1]] = heads.indexOf(c[0]); });
+  const photos = photosById_();
+  const seen = {};
+  for (let r = 1; r < values.length; r++) {
+    const row = values[r];
+    if (row.every(function (v) { return v === '' || v === null; })) continue;
+    const got = function (field) { return index[field] >= 0 ? row[index[field]] : ''; };
+    const result = parseListingRow_(got, r + 1);
+    if (result.hidden) { feed.hidden++; continue; }
+    if (result.problems.length) { Array.prototype.push.apply(feed.problems, result.problems); continue; }
+    const l = result.listing;
+    if (seen[l.id]) { feed.problems.push('Row ' + (r + 1) + ': Listing ID ' + l.id + ' is used twice'); continue; }
+    seen[l.id] = true;
+    const linked = photoUrl_(String(got('photoLink') || '').trim());
+    l.photos = (linked ? [linked] : []).concat((photos[l.id.toUpperCase()] || []).filter(function (u) { return u !== linked; }));
+    feed.listings.push(l);
+  }
+  feed.listings.sort(function (a, b) { return b.listedOn.localeCompare(a.listedOn); });
+  return feed;
+}
+
+/** Turns one sheet row into a listing, or explains what is wrong with it. */
+function parseListingRow_(got, rowNumber) {
+  const problems = [];
+  const label = function (field) { return LISTING_COLUMNS.filter(function (c) { return c[1] === field; })[0][0]; };
+  const str = function (field) { return String(got(field) === null ? '' : got(field)).replace(/\r\n/g, '\n').trim(); };
+  const status = str('status');
+  if (HIDDEN_STATUSES.indexOf(status) >= 0) return { hidden: true, problems: [] };
+  const where = 'Row ' + rowNumber + (str('id') ? ' (' + str('id') + ')' : '');
+  LISTING_COLUMNS.forEach(function (c) {
+    if (c[2] && str(c[1]) === '') problems.push(where + ': "' + c[0] + '" is empty');
+  });
+  const lakh = function (field) {
+    const raw = got(field);
+    if (raw === '' || raw === null) return 0;
+    const n = typeof raw === 'number' ? raw : Number(String(raw).replace(/,/g, ''));
+    if (!isFinite(n) || n < 0) { problems.push(where + ': "' + label(field) + '" must be a number in ₹ lakh (850 = ₹8.5 Cr)'); return 0; }
+    return Math.round(n * 100000);
+  };
+  const whole = function (field) {
+    const raw = got(field);
+    if (raw === '' || raw === null) return 0;
+    const n = Number(raw);
+    if (!isFinite(n)) { problems.push(where + ': "' + label(field) + '" must be a number'); return 0; }
+    return Math.round(n);
+  };
+  if (status && LISTING_STATUSES.indexOf(status) < 0) problems.push(where + ': Status must be one of ' + LISTING_STATUSES.join(', '));
+  const realEstate = str('realEstate');
+  if (realEstate && REAL_ESTATE_OPTIONS.indexOf(realEstate) < 0) problems.push(where + ': Real estate must be one of ' + REAL_ESTATE_OPTIONS.join(', '));
+  let listedOn = '';
+  const d = got('listedOn');
+  if (d instanceof Date && !isNaN(d)) {
+    listedOn = Utilities.formatDate(d, 'Asia/Kolkata', 'yyyy-MM-dd');
+  } else if (str('listedOn')) {
+    const m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/.exec(str('listedOn'));
+    if (m) listedOn = m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    else problems.push(where + ': Date listed must be a date (DD-MM-YYYY)');
+  }
+  const listing = {
+    id: str('id'), title: str('title'), industry: str('industry'), city: str('city'), state: str('state'),
+    askingPrice: lakh('askingPrice'), revenue: lakh('revenue'), cashFlow: lakh('cashFlow'),
+    established: whole('established'), employees: whole('employees'),
+    realEstate: realEstate, status: status, listedOn: listedOn, summary: str('summary'),
+    overview: str('overview').split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(String),
+    highlights: str('highlights').split('\n').map(function (h) { return h.replace(/^[\s•\-–]+/, '').trim(); }).filter(String),
+    facilities: str('facilities') || 'Details available on request.',
+    support: str('support') || 'Details available on request.',
+    financing: str('financing') || 'Details available on request.',
+    reasonForSelling: str('reasonForSelling') || 'Details available on request.',
+  };
+  listing.slug = slugify_(listing.id + ' ' + listing.title);
+  return { hidden: false, problems: problems, listing: listing };
+}
+
+function slugify_(text) {
+  return String(text).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+/* ---------- photos ---------- */
+
+function getPhotoFolder_(create) {
+  const it = DriveApp.getFoldersByName(PHOTO_FOLDER_NAME);
+  if (it.hasNext()) return it.next();
+  return create ? DriveApp.createFolder(PHOTO_FOLDER_NAME) : null;
+}
+
+/** { 'TBA-IN-1001': [mainUrl, url2, …] } from file names in the photo folder. */
+function photosById_() {
+  const folder = getPhotoFolder_(false);
+  const found = {};
+  if (!folder) return found;
+  const files = folder.getFiles();
+  while (files.hasNext()) {
+    const f = files.next();
+    if (!/^image\//.test(f.getMimeType())) continue;
+    const m = /^(.+?)(?:-(\d{1,2}))?\.[a-z0-9]+$/i.exec(f.getName().trim());
+    if (!m) continue;
+    makePublic_(f);
+    const id = m[1].toUpperCase();
+    (found[id] = found[id] || []).push({ order: m[2] ? Number(m[2]) : 1, url: driveImageUrl_(f.getId()) });
+  }
+  const out = {};
+  Object.keys(found).forEach(function (id) {
+    out[id] = found[id].sort(function (a, b) { return a.order - b.order; }).map(function (p) { return p.url; });
+  });
+  return out;
+}
+
+function makePublic_(file) {
+  try {
+    if (file.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK && file.getSharingAccess() !== DriveApp.Access.ANYONE) {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    }
+  } catch (err) {
+    console.error('Could not share photo ' + file.getName() + ' publicly: ' + err);
+  }
+}
+
+function driveImageUrl_(id) {
+  return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1600';
+}
+
+/** Accepts a Google Drive share link or a direct https image address. */
+function photoUrl_(link) {
+  if (!link) return '';
+  const m = /\/d\/([A-Za-z0-9_-]{10,})/.exec(link) || /[?&]id=([A-Za-z0-9_-]{10,})/.exec(link);
+  if (m && /google\.com/.test(link)) {
+    try { makePublic_(DriveApp.getFileById(m[1])); } catch (err) { /* not ours to share */ }
+    return driveImageUrl_(m[1]);
+  }
+  return /^https:\/\//.test(link) ? link : '';
+}
+
+/* ---------- cache (values over 100 KB are split into parts) ---------- */
+
+function readCachedJson_(cache, key) {
+  const n = Number(cache.get(key + ':n'));
+  if (!n) return null;
+  const parts = cache.getAll(Array.apply(null, Array(n)).map(function (_, i) { return key + ':' + i; }));
+  let text = '';
+  for (let i = 0; i < n; i++) {
+    if (parts[key + ':' + i] === undefined) return null;
+    text += parts[key + ':' + i];
+  }
+  try { return JSON.parse(text); } catch (err) { return null; }
+}
+
+function writeCachedJson_(cache, key, value, seconds) {
+  const text = JSON.stringify(value);
+  const size = 90000;
+  const parts = {};
+  let n = 0;
+  for (let i = 0; i < text.length; i += size) parts[key + ':' + (n++)] = text.slice(i, i + size);
+  parts[key + ':n'] = String(n);
+  try { cache.putAll(parts, seconds); } catch (err) { /* cache is optional */ }
+}
+
+function clearListingsCache_() {
+  CacheService.getScriptCache().remove('listings_feed:n');
 }

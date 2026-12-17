@@ -1,0 +1,141 @@
+---
+// One page for every listing. On the live site /buy-a-business/<slug>/ is sent
+// here by .htaccess; the script finds the listing in the Google Sheet feed and
+// fills the page in (src/scripts/listing-detail.js).
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import IconTemplates from '../../components/IconTemplates.astro';
+
+const SAMPLE = import.meta.env.PUBLIC_LISTINGS_SOURCE === 'sample';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwx4P4hQuyOkYeAsI4TroWy5ImBKTWSaPi3Z_DTWtCdqQ1ayH7z428V_lF7ucH1zmZ8/exec';
+---
+<Base
+  title="Business for Sale | TBA India"
+  description="Details of a business for sale through TBA India. Request confidential information from an advisor."
+  path="/buy-a-business/listing/"
+  active="buy"
+>
+  <section class="page-hero listing-hero" data-hero>
+    <div class="container page-hero__inner">
+      <ol class="breadcrumb" aria-label="Breadcrumb">
+        <li><a href="/">Home</a></li><li><a href="/buy-a-business/" data-back>Buy a Business</a></li><li aria-current="page" data-crumb>Listing</li>
+      </ol>
+      <div class="listing-hero__tags" data-tags></div>
+      <h1 data-title>Loading business…</h1>
+      <p class="listing-hero__meta" data-meta></p>
+    </div>
+  </section>
+
+  {SAMPLE && (
+    <div class="container">
+      <p class="sample-note" role="note"><Icon name="lock" /><span><strong>Sample listing for design review.</strong> This business is made up; the live site shows the listings from your Google Sheet.</span></p>
+    </div>
+  )}
+
+  <section class="section section--tight" data-not-found hidden>
+    <div class="container">
+      <div class="results__empty">
+        <span class="card__icon"><Icon name="search" /></span>
+        <h2>This business is no longer listed.</h2>
+        <p>It may have been sold or withdrawn. Browse the businesses currently for sale, or ask an advisor about similar opportunities.</p>
+        <a class="btn btn--primary btn--sm" href="/buy-a-business/" data-back>See businesses for sale</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" data-load-error hidden>
+    <div class="container">
+      <div class="results__empty">
+        <span class="card__icon"><Icon name="phone" /></span>
+        <h2>We could not load this business right now.</h2>
+        <p>Please refresh the page in a moment, or call us on <a href="tel:+919586009183">+91 95860-09183</a>.</p>
+        <button class="btn btn--primary btn--sm" type="button" data-retry>Try again</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" data-listing-body hidden>
+    <div class="container listing-layout">
+      <div class="listing-main">
+        <div class="gallery" data-gallery hidden>
+          <div class="gallery__main"><img data-gallery-main alt="" referrerpolicy="no-referrer" /></div>
+          <div class="gallery__thumbs" data-gallery-thumbs role="list" aria-label="More photos"></div>
+        </div>
+
+        <dl class="listing-figs" aria-label="Key figures" data-figs></dl>
+        <p class="listing-figs__note" data-multiple></p>
+
+        <article class="listing-block">
+          <h2>Business overview</h2>
+          <div class="prose" data-overview></div>
+        </article>
+
+        <article class="listing-block">
+          <h2>Highlights</h2>
+          <ul class="check-list" data-highlights></ul>
+        </article>
+
+        <article class="listing-block">
+          <h2>Business details</h2>
+          <dl class="detail-table" data-details></dl>
+        </article>
+
+        <p class="listing-confidential"><Icon name="shield" /><span>To protect the seller, the business name and exact address are shared only after you sign a non-disclosure agreement (NDA). Your advisor will send it to you.</span></p>
+      </div>
+
+      <aside class="listing-aside">
+        <div class="enquiry-card" id="enquire">
+          <p class="enquiry-card__price"><small>Asking price</small><span data-price></span></p>
+          <h2>Request more information</h2>
+          <p class="enquiry-card__lede">An advisor will contact you within one business day with next steps for listing <span data-id></span>.</p>
+          <form class="form-grid" name="listing-enquiry" method="POST" data-contact-form data-sheet-endpoint={ENDPOINT} data-sheet-token="">
+            <input type="hidden" name="interest" value="Listing enquiry" data-interest />
+            <p class="hidden" aria-hidden="true"><label>Do not fill this field<input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+            <label class="field"><span>First name <em>*</em></span><input id="le-first" name="first_name" type="text" autocomplete="given-name" required /></label>
+            <label class="field"><span>Last name <em>*</em></span><input id="le-last" name="last_name" type="text" autocomplete="family-name" required /></label>
+            <label class="field field--full"><span>Email <em>*</em></span><input id="le-email" name="email" type="email" autocomplete="email" required /></label>
+            <label class="field field--full"><span>Phone <em>*</em></span><input id="le-phone" name="phone" type="tel" autocomplete="tel" required /></label>
+            <label class="field field--full"><span>Message</span><textarea id="le-message" name="message" rows="3" data-message></textarea></label>
+            <label class="check field--full">
+              <input id="le-nda" type="checkbox" name="nda" value="Yes" required />
+              <span>I am willing to sign a non-disclosure agreement to receive confidential details.</span>
+            </label>
+            <p class="form-error hidden" data-form-error role="alert">We could not send your enquiry. Please email indiaops@tbaindia.in and quote the listing ID.</p>
+            <button class="btn btn--primary btn--block field--full" type="submit" data-submit-button><span data-submit-label>Request information</span><Icon name="arrow" /></button>
+          </form>
+          <div class="enquiry-card__contact">
+            <span>Prefer to talk?</span>
+            <a href="tel:+919586009183"><Icon name="phone" />+91 95860-09183</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--mint" data-similar hidden>
+    <div class="container">
+      <div class="section-head section-head--row">
+        <div>
+          <p class="eyebrow">More opportunities</p>
+          <h2 class="h2">Similar businesses for sale</h2>
+        </div>
+        <a class="btn btn--ghost" href="/buy-a-business/" data-back>All businesses<Icon name="arrow" /></a>
+      </div>
+      <div class="biz-grid" data-view-mode="grid" data-similar-grid></div>
+    </div>
+  </section>
+
+  <div class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="success-title" data-success-modal>
+    <div class="modal">
+      <span class="modal__icon"><Icon name="check" /></span>
+      <h2 id="success-title">Enquiry received</h2>
+      <p>Thank you. A TBA India advisor will contact you about listing <span data-id></span> within one business day.</p>
+      <button class="btn btn--primary" type="button" data-close-modal>Close</button>
+    </div>
+  </div>
+
+  <IconTemplates />
+  <script>
+    import '../../scripts/listing-detail.js';
+  </script>
+</Base>
