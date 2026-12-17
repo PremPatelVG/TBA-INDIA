@@ -29,12 +29,25 @@ npm run preview      # serves dist/ to check the build
 | **Businesses for sale** | `src/data/listings.ts` |
 | Images, robots.txt, .htaccess, old-address forwards | `public/` |
 
-### Listings
+### Listings (businesses for sale)
 
-Each entry in `src/data/listings.ts` gets a card on `/buy-a-business/` and its
-own page at `/buy-a-business/<slug>/`. While `SAMPLE_DATA = true` the pages
-show a "sample listings" notice and are hidden from search engines. Replace
-the sample entries with real ones and set `SAMPLE_DATA = false` to go live.
+Each listing gets a card on `/buy-a-business/` and its own page at
+`/buy-a-business/<slug>/`. Listings are kept in a spreadsheet:
+
+1. Fill in `templates/listings-template.xlsx` (one row per business; see its
+   "How to fill" and "Example" sheets; money is in ₹ lakh).
+2. Import it, then build:
+
+   ```bash
+   pip install openpyxl                                  # once
+   python3 scripts/import-listings.py path/to/listings.xlsx
+   npm run build
+   ```
+
+The import checks every row and changes nothing if a row has a problem; it
+lists the problems by row number instead. It updates `src/data/listings.ts`
+and switches off sample mode (`SAMPLE_DATA`), in which the pages show a
+"sample listings" notice and are hidden from search engines.
 
 ## Deploy
 
