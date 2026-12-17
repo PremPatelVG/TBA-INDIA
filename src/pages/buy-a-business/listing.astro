@@ -89,6 +89,9 @@ const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwx4P4hQuyOkYeAsI4TroW
           <h2>Request more information</h2>
           <p class="enquiry-card__lede">An advisor will contact you within one business day with next steps for listing <span data-id></span>.</p>
           <form class="form-grid" name="listing-enquiry" method="POST" data-contact-form data-sheet-endpoint={ENDPOINT} data-sheet-token="">
+            <input type="hidden" name="form" value="listing-enquiry" />
+            <input type="hidden" name="listing_id" value="" data-listing-id />
+            <input type="hidden" name="listing_title" value="" data-listing-title />
             <input type="hidden" name="interest" value="Listing enquiry" data-interest />
             <p class="hidden" aria-hidden="true"><label>Do not fill this field<input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
             <label class="field"><span>First name <em>*</em></span><input id="le-first" name="first_name" type="text" autocomplete="given-name" required /></label>

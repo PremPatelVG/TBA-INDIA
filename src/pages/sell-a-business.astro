@@ -165,6 +165,7 @@ const faqs = [
         </div>
         <form class="form-grid" name="sell-valuation" method="POST" data-contact-form data-summary
               data-sheet-endpoint={ENDPOINT} data-sheet-token="">
+          <input type="hidden" name="form" value="sell-valuation" />
           <input type="hidden" name="interest" value="Sell a Business: valuation request" />
           <p class="hidden" aria-hidden="true"><label>Do not fill this field<input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
           <label class="field"><span>First name <em>*</em></span><input id="sv-first" name="first_name" type="text" autocomplete="given-name" required /></label>

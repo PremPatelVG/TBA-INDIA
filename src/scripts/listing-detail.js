@@ -116,6 +116,8 @@ function render(l, listings) {
   $("[data-price]").textContent = inr(l.askingPrice);
   document.querySelectorAll("[data-id]").forEach((el) => { el.textContent = l.id; });
   $("[data-interest]").value = `Listing enquiry: ${l.id} - ${l.title}`;
+  $("[data-listing-id]").value = l.id;
+  $("[data-listing-title]").value = l.title;
   $("[data-message]").value = `I am interested in ${l.title} (${l.id}). Please share more details.`;
 
   // similar businesses

@@ -293,6 +293,7 @@ document.querySelectorAll("[data-contact-form]").forEach((form) => {
       // Forms with extra fields also send them as one readable "message", so a
       // handler that only stores the standard columns still keeps every answer.
       if (form.hasAttribute("data-summary")) {
+        if (payload.message !== undefined) payload.message_text = payload.message;   // the visitor's own words
         const standard = ["form", "interest", "bot-field", "first_name", "last_name", "email", "phone"];
         payload.message = Array.from(form.querySelectorAll(".field [name], [name][data-label]"))
           .filter((el) => !standard.includes(el.name) && el.type !== "hidden" &&

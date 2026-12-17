@@ -70,6 +70,8 @@ function doPost(e) {
 
     // The hidden training registration page has its own sheet + emails.
     if (d.form === 'training-registration') return handleTrainingRegistration_(d);
+    // Sell a Business valuation requests and listing enquiries: own tabs + detailed emails.
+    if (WEBSITE_FORMS[d.form]) return handleWebsiteForm_(d, WEBSITE_FORMS[d.form]);
 
     getSheet().appendRow([
       new Date(),
@@ -317,6 +319,128 @@ function sendRegistrationNotice_(d, v) {
     body: plain,
     htmlBody: html
   });
+}
+
+/* ---------- Seller valuation requests and listing enquiries ---------- */
+/*  Each form is saved to its own tab and sent to NOTIFY_EMAIL as a
+    formatted email listing every answer; the person who filled it in
+    gets a confirmation. Fields: [heading, field in the form].            */
+const WEBSITE_FORMS = {
+  'sell-valuation': {
+    sheet: 'Seller Valuation Requests',
+    title: 'New seller valuation request',
+    subject: function (d) {
+      return 'New seller valuation request: ' + fullName_(d) + ' (' + [d.city, d.state].filter(String).join(', ') + ')';
+    },
+    sections: [
+      ['Seller', [['Name', function (d) { return fullName_(d); }], ['Email', 'email'], ['Phone', 'phone']]],
+      ['Business', [['Industry', 'industry'], ['Annual revenue', 'revenue'], ['Years in business', 'years'], ['When to sell', 'timing']]],
+      ['Business location', [['State', 'state'], ['City', 'city'], ['ZIP', 'zip']]],
+      ['Message', [['Message', 'message_text'], ['Agreed to Privacy Terms', 'privacy_consent']]],
+    ],
+    confirm: {
+      subject: 'We’ve received your valuation request — ' + BRAND_NAME,
+      lines: [
+        'Thank you for asking TBA India for a business valuation. An advisor will call you within one business day to arrange a confidential conversation.',
+        'There is no obligation to sell, and everything you share with us is kept strictly confidential.',
+      ],
+    },
+  },
+  'listing-enquiry': {
+    sheet: 'Listing Enquiries',
+    title: 'New listing enquiry',
+    subject: function (d) {
+      return 'New listing enquiry: ' + (d.listing_id || 'listing') + (d.listing_title ? ', ' + d.listing_title : '') + ' — ' + fullName_(d);
+    },
+    sections: [
+      ['Listing', [['Listing ID', 'listing_id'], ['Business', 'listing_title'], ['Page', 'page']]],
+      ['Buyer', [['Name', function (d) { return fullName_(d); }], ['Email', 'email'], ['Phone', 'phone']]],
+      ['Message', [['Message', 'message'], ['Willing to sign an NDA', 'nda']]],
+    ],
+    confirm: {
+      subject: function (d) { return 'Your enquiry about listing ' + (d.listing_id || '') + ' — ' + BRAND_NAME; },
+      lines: [
+        'Thank you for your interest in this business. A TBA India advisor will contact you within one business day with the next steps, including the non-disclosure agreement (NDA) for confidential details.',
+      ],
+    },
+  },
+};
+
+function fullName_(d) {
+  return ((d.first_name || '') + ' ' + (d.last_name || '')).trim() || 'Website visitor';
+}
+
+function handleWebsiteForm_(d, cfg) {
+  const value = function (f) { return typeof f === 'function' ? f(d) : (d[f] == null ? '' : String(d[f]).trim()); };
+  const rows = [];
+  cfg.sections.forEach(function (sec) { sec[1].forEach(function (pair) { rows.push(pair); }); });
+
+  // 1) Save to its own tab
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(cfg.sheet) || ss.insertSheet(cfg.sheet);
+  const headers = ['Timestamp'].concat(rows.map(function (r) { return r[0]; })).concat(['Status']);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  sheet.appendRow([new Date()].concat(rows.map(function (r) { return value(r[1]); })).concat(['New']));
+
+  // 2) Formatted details to the team
+  const esc = function (x) { return String(x === '' ? '-' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>'); };
+  const when = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd MMM yyyy, hh:mm a') + ' IST';
+  const sheetUrl = ss.getUrl();
+  let html =
+    '<div style="margin:0;padding:24px;background:#f1f4f1;font-family:Arial,Helvetica,sans-serif;color:#0f1d16">' +
+    '<div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e3e9e4">' +
+    '<div style="background:#013f22;padding:22px 28px">' +
+    '<p style="margin:0 0 4px;font-size:11px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#c9a961">' + esc(BRAND_NAME) + ' website</p>' +
+    '<h1 style="margin:0;font-size:21px;line-height:1.3;color:#ffffff">' + esc(cfg.title) + '</h1></div>' +
+    '<div style="padding:6px 28px 26px">';
+  const plain = [cfg.title, ''];
+  cfg.sections.forEach(function (sec) {
+    html += '<p style="margin:22px 0 6px;font-size:11px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#8a6d2f">' + esc(sec[0]) +
+            '</p><table style="border-collapse:collapse;width:100%;border-top:1px solid #e3e9e4">';
+    plain.push(sec[0].toUpperCase());
+    sec[1].forEach(function (pair) {
+      const v = value(pair[1]);
+      let cell = esc(v);
+      if (pair[1] === 'email' && v) cell = '<a href="mailto:' + esc(v) + '" style="color:#00502c">' + esc(v) + '</a>';
+      if (pair[1] === 'phone' && v) cell = '<a href="tel:' + esc(v.replace(/\s+/g, '')) + '" style="color:#00502c">' + esc(v) + '</a>';
+      html += '<tr><td style="padding:7px 12px 7px 0;width:170px;color:#5a6a61;font-size:13px;vertical-align:top">' + esc(pair[0]) +
+              '</td><td style="padding:7px 0;font-size:14px;font-weight:bold;color:#0f1d16">' + cell + '</td></tr>';
+      plain.push(pair[0] + ': ' + (v || '-'));
+    });
+    html += '</table>';
+    plain.push('');
+  });
+  html += '<p style="margin:26px 0 0"><a href="' + sheetUrl + '" style="display:inline-block;background:#00502c;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:11px 20px;border-radius:999px">Open the "' + esc(cfg.sheet) + '" sheet</a></p>' +
+          '<p style="margin:16px 0 0;font-size:12px;color:#8a948e">Submitted ' + esc(when) + '. Reply to this email to contact ' + esc(fullName_(d)) + ' directly.</p>' +
+          '</div></div></div>';
+  plain.push('Submitted ' + when, 'Sheet: ' + sheetUrl);
+
+  sendMail_({
+    to: NOTIFY_EMAIL,
+    replyTo: isEmail_(d.email) ? d.email : NOTIFY_EMAIL,
+    subject: cfg.subject(d),
+    name: BRAND_NAME + ' Website',
+    body: plain.join('\n'),
+    htmlBody: html
+  });
+
+  // 3) Confirmation to the person who filled in the form
+  if (isEmail_(d.email)) {
+    const subject = typeof cfg.confirm.subject === 'function' ? cfg.confirm.subject(d) : cfg.confirm.subject;
+    sendMail_({
+      to: d.email,
+      replyTo: NOTIFY_EMAIL,
+      subject: subject,
+      name: BRAND_NAME,
+      body: [(d.first_name ? 'Dear ' + d.first_name + ',' : 'Hello,'), ''].concat(cfg.confirm.lines.map(function (l) { return l + '\n'; }))
+        .concat(['If your matter is urgent, call us on ' + PHONE + ' or write to ' + NOTIFY_EMAIL + '.', '', 'Warm regards,', 'The ' + BRAND_NAME + ' Team']).join('\n')
+    });
+  }
+  return json({ ok: true });
 }
 
 /* ---------- Sending email through Microsoft 365 ---------- */
