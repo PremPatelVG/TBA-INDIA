@@ -327,7 +327,7 @@ function sendRegistrationNotice_(d, v) {
     gets a confirmation. Fields: [heading, field in the form].            */
 const WEBSITE_FORMS = {
   'sell-valuation': {
-    sheet: 'Seller Valuation Requests',
+    sheet: 'Sell a Business',
     title: 'New seller valuation request',
     subject: function (d) {
       return 'New seller valuation request: ' + fullName_(d) + ' (' + [d.city, d.state].filter(String).join(', ') + ')';
@@ -347,7 +347,7 @@ const WEBSITE_FORMS = {
     },
   },
   'listing-enquiry': {
-    sheet: 'Listing Enquiries',
+    sheet: 'Buy a Business',
     title: 'New listing enquiry',
     subject: function (d) {
       return 'New listing enquiry: ' + (d.listing_id || 'listing') + (d.listing_title ? ', ' + d.listing_title : '') + ' — ' + fullName_(d);
