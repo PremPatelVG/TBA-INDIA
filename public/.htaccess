@@ -11,6 +11,8 @@ DirectorySlash On
   # (only when the new page exists; the hash part is kept by the browser).
   RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
   RewriteRule ^(.+)\.html$ /$1/ [R=301,L]
+  # pages that were renamed
+  RewriteRule ^user-agreement\.html$ /ada/ [R=301,L]
 </IfModule>
 
 ErrorDocument 404 /404.html
