@@ -2032,3 +2032,20 @@ a.info-item:hover { border-color: var(--line-2); box-shadow: var(--shadow-md); }
   .primary-nav a { padding: .5rem .6rem; }
 }
 @media (min-width: 1200px) and (max-width: 1439px) { .header-phone { display: none; } }
+
+/* seller form: location row and privacy notice */
+.form-grid .field-group { margin-top: .25rem; }
+@media (min-width: 640px) { .form-grid--3 { grid-template-columns: 1.3fr 1fr .8fr; } }
+.privacy-note {
+  background: var(--green-50);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  gap: .6rem;
+  padding: 1rem 1.1rem;
+}
+.privacy-note__title { color: var(--green-900); font-size: var(--fs-sm); font-weight: 800; }
+.privacy-note p:not(.privacy-note__title) { color: var(--muted); font-size: var(--fs-xs); line-height: 1.6; }
+.privacy-note a { color: var(--green-800); font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+.privacy-note .check { align-items: flex-start; margin-inline: 0; padding-inline: 0; }
+.privacy-note .check em { color: var(--gold-700); font-style: normal; }
