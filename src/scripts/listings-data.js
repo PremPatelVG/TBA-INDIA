@@ -9,7 +9,7 @@
 import { INDUSTRIES, inr } from "../data/listings";
 
 const FEED_URL =
-  "https://script.google.com/macros/s/AKfycbwx4P4hQuyOkYeAsI4TroWy5ImBKTWSaPi3Z_DTWtCdqQ1ayH7z428V_lF7ucH1zmZ8/exec?listings=1";
+  "https://script.google.com/macros/s/AKfycbzuqGlmGZkIqu5qG7Qxl9W1yGZRzgIHol68EtubXCW7DJPPmgYu9n9RPDCK_9wJyijV/exec?listings=1";
 const SAMPLE = import.meta.env.PUBLIC_LISTINGS_SOURCE === "sample";
 const MEMO_KEY = "tba-listings-v1";
 const MEMO_MS = 2 * 60 * 1000;
