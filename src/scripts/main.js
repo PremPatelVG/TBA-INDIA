@@ -4,7 +4,7 @@
 
 /* ------------------------------------------------------------
    LATEST NEWS — drives the floating pop-up on every page.
-   When you publish a new story on tba-news.html, update these
+   When you publish a new story on the News page, update these
    values (and bump `id` so visitors who closed the old pop-up
    see the new one).
    ------------------------------------------------------------ */
@@ -13,8 +13,8 @@ const LATEST_NEWS = {
   label: "In the news",
   title: "Featured in The Economic Times & 6 more",
   cta: "See the coverage",
-  image: "assets/images/news-tba-india-launch.webp",
-  href: "tba-news.html#latest",
+  image: "/assets/images/news-tba-india-launch.webp",
+  href: "/tba-news/#latest",
 };
 
 document.documentElement.classList.add("js");

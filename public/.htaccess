@@ -1,0 +1,16 @@
+# TBA India — Apache settings (ignored by other web servers).
+# Pages live at /page-name/index.html and are served as /page-name/.
+
+DirectoryIndex index.html
+Options -MultiViews
+DirectorySlash On
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Old addresses such as /about-us.html permanently redirect to /about-us/
+  # (only when the new page exists; the hash part is kept by the browser).
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+  RewriteRule ^(.+)\.html$ /$1/ [R=301,L]
+</IfModule>
+
+ErrorDocument 404 /404.html

@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Contact Us | TBA India" description="Share your details and our admin team will review the enquiry and contact you soon." path="/contact-us/" active="contact">
+
+      <section class="page-hero">
+        <div class="container page-hero__inner">
+          <ol class="breadcrumb" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li aria-current="page">Contact</li></ol>
+          <h1>Select the right conversation and tell us how to reach you.</h1>
+          <p>Share your details and our admin team will review the enquiry and contact you soon.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container contact-grid">
+          <div class="contact-aside" data-reveal>
+            <p class="eyebrow">Get in touch</p>
+            <h2 class="h2">Start with a confidential enquiry.</h2>
+            <p>Use this form for business sale discussions, purchase enquiries, mergers and acquisitions support, or general advisory questions.</p>
+            <ul class="info-list">
+              <li><a class="info-item" href="tel:+919586009183"><span class="card__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><div><small>Call us</small><span>+91 95860-09183</span></div></a></li>
+              <li><a class="info-item" href="mailto:indiaops@tbaindia.in"><span class="card__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><div><small>Email</small><span>indiaops@tbaindia.in</span></div></a></li>
+              <li><a class="info-item" href="https://www.google.com/maps/search/?api=1&amp;query=Binori+B-301+Ambli+BRTS+Road+Ahmedabad" target="_blank" rel="noopener"><span class="card__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><div><small>Office</small><span>Binori B-301, Ambli BRTS Road, Ahmedabad, Gujarat 380058</span></div></a></li>
+              <li><div class="info-item"><span class="card__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><div><small>Response time</small><span>Within 24 hours on business days</span></div></div></li>
+            </ul>
+            <p class="eyebrow" style="margin-top:.5rem">Join our network</p>
+            <a class="link-arrow" href="/become-an-advisor/">Become a TBA India advisor<svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          </div>
+
+          <div class="form-card" data-reveal>
+            <div class="form-card__head">
+              <h2>Send us a message</h2>
+              <p>Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
+            </div>
+            <form class="form-grid" name="contact" action="/contact-us/" method="POST"
+                  data-netlify="true" netlify-honeypot="bot-field" data-contact-form data-endpoint="/"
+                  data-sheet-endpoint="https://script.google.com/macros/s/AKfycbwx4P4hQuyOkYeAsI4TroWy5ImBKTWSaPi3Z_DTWtCdqQ1ayH7z428V_lF7ucH1zmZ8/exec"
+                  data-sheet-token="">
+              <input type="hidden" name="form-name" value="contact" />
+              <input type="hidden" name="subject" value="New website enquiry - TBA India" />
+              <p class="hidden" aria-hidden="true"><label>Do not fill this field<input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+              <label class="field"><span>First name <em>*</em></span><input name="first_name" type="text" autocomplete="given-name" required /></label>
+              <label class="field"><span>Last name <em>*</em></span><input name="last_name" type="text" autocomplete="family-name" required /></label>
+              <label class="field"><span>Email <em>*</em></span><input name="email" type="email" autocomplete="email" required /></label>
+              <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" /></label>
+              <label class="field field--full"><span>I'm interested in</span><select name="interest"><option>Sell a Business</option><option>Buy a Business</option><option>Mergers &amp; Acquisitions</option><option>General Advisory</option></select></label>
+              <label class="field field--full"><span>Message <em>*</em></span><textarea name="message" rows="5" required placeholder="Tell us a little about what you are planning."></textarea></label>
+              <p class="form-error hidden" data-form-error role="alert">We could not send the form automatically. Please email indiaops@tbaindia.in directly.</p>
+              <div class="form-foot">
+                <small><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Your details are kept strictly confidential.</small>
+                <button class="btn btn--primary" type="submit" data-submit-button><span data-submit-label>Submit enquiry</span><svg class="icon icon--arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+      <div class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="success-title" data-success-modal>
+        <div class="modal">
+          <span class="modal__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <h2 id="success-title">Enquiry received</h2>
+          <p>Thank you. Our admin team will contact you soon.</p>
+          <button class="btn btn--primary" type="button" data-close-modal>Close</button>
+        </div>
+      </div>
+</Base>

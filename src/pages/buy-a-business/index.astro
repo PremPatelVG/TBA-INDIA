@@ -1,0 +1,201 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ListingCard from '../../components/ListingCard.astro';
+import { LISTINGS, INDUSTRIES, SAMPLE_DATA } from '../../data/listings';
+
+const listings = [...LISTINGS].sort((a, b) => b.listedOn.localeCompare(a.listedOn));
+const industries = Object.keys(INDUSTRIES)
+  .map((name) => ({ name, count: LISTINGS.filter((l) => l.industry === name).length }))
+  .filter((i) => i.count > 0);
+const states = [...new Set(LISTINGS.map((l) => l.state))].sort();
+
+const PRICE_STEPS = [
+  { v: 5_000_000, label: '₹50 L' }, { v: 10_000_000, label: '₹1 Cr' }, { v: 25_000_000, label: '₹2.5 Cr' },
+  { v: 50_000_000, label: '₹5 Cr' }, { v: 100_000_000, label: '₹10 Cr' }, { v: 250_000_000, label: '₹25 Cr' },
+];
+const CASH_STEPS = [
+  { v: 2_500_000, label: '₹25 L+' }, { v: 5_000_000, label: '₹50 L+' }, { v: 10_000_000, label: '₹1 Cr+' },
+  { v: 25_000_000, label: '₹2.5 Cr+' },
+];
+const robots = SAMPLE_DATA ? 'noindex, nofollow' : 'index, follow';
+---
+<Base
+  title="Businesses for Sale in India | TBA India"
+  description="Browse established businesses for sale across India. Filter by industry, location, asking price and cash flow, and request confidential details from a TBA India advisor."
+  path="/buy-a-business/"
+  active="buy"
+  robots={robots}
+>
+  <section class="page-hero listings-hero">
+    <div class="container page-hero__inner">
+      <ol class="breadcrumb" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li aria-current="page">Buy a Business</li></ol>
+      <h1>Businesses for sale in India.</h1>
+      <p>Established, profitable businesses represented by TBA India advisors. Every enquiry is handled confidentially.</p>
+      <form class="listing-search" role="search" data-listing-search>
+        <label class="listing-search__field">
+          <Icon name="search" />
+          <span class="sr-only">Search businesses</span>
+          <input id="ls-q" type="search" name="q" placeholder="Search by industry, city or keyword" autocomplete="off" />
+        </label>
+        <label class="listing-search__field listing-search__field--select">
+          <Icon name="pin" />
+          <span class="sr-only">Location</span>
+          <select id="ls-state-hero" name="state" data-sync="ls-state">
+            <option value="">All of India</option>
+            {states.map((s) => <option value={s}>{s}</option>)}
+          </select>
+        </label>
+        <button class="btn btn--gold" type="submit">Search<Icon name="arrow" /></button>
+      </form>
+    </div>
+  </section>
+
+  {SAMPLE_DATA && (
+    <div class="container">
+      <p class="sample-note" role="note"><Icon name="lock" /><span><strong>Sample listings for design review.</strong> These businesses are made up and will be replaced with real listings before launch.</span></p>
+    </div>
+  )}
+
+  <section class="section section--tight listings">
+    <div class="container listings__layout">
+      <aside class="filters" id="filters" data-filters aria-label="Filter businesses">
+        <div class="filters__head">
+          <h2>Filters</h2>
+          <button class="filters__close" type="button" data-filters-close aria-label="Close filters"><Icon name="x" /></button>
+        </div>
+
+        <fieldset class="filter-group">
+          <legend>Industry</legend>
+          {industries.map((ind) => (
+            <label class="check">
+              <input type="checkbox" name="industry" value={ind.name} />
+              <span>{ind.name}</span>
+              <small>{ind.count}</small>
+            </label>
+          ))}
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Location</legend>
+          <label class="field">
+            <span class="sr-only">State</span>
+            <select id="ls-state" name="state">
+              <option value="">All of India</option>
+              {states.map((s) => <option value={s}>{s}</option>)}
+            </select>
+          </label>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Asking price</legend>
+          <div class="filter-range">
+            <label class="field"><span>Min</span>
+              <select id="ls-min" name="min">
+                <option value="">Any</option>
+                {PRICE_STEPS.map((p) => <option value={p.v}>{p.label}</option>)}
+              </select>
+            </label>
+            <label class="field"><span>Max</span>
+              <select id="ls-max" name="max">
+                <option value="">Any</option>
+                {PRICE_STEPS.map((p) => <option value={p.v}>{p.label}</option>)}
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Annual cash flow</legend>
+          <label class="field">
+            <span class="sr-only">Minimum cash flow</span>
+            <select id="ls-cash" name="cash">
+              <option value="">Any</option>
+              {CASH_STEPS.map((p) => <option value={p.v}>{p.label}</option>)}
+            </select>
+          </label>
+        </fieldset>
+
+        <fieldset class="filter-group">
+          <legend>Availability</legend>
+          <label class="check">
+            <input type="checkbox" name="hide-offer" id="ls-hide-offer" />
+            <span>Hide businesses under offer</span>
+          </label>
+        </fieldset>
+
+        <div class="filters__actions">
+          <button class="btn btn--ghost btn--sm" type="button" data-filters-reset>Clear all</button>
+          <button class="btn btn--primary btn--sm filters__done" type="button" data-filters-close>Show results</button>
+        </div>
+      </aside>
+
+      <div class="results">
+        <div class="results__bar">
+          <p class="results__count" aria-live="polite" data-results-count>{listings.length} businesses for sale</p>
+          <div class="results__tools">
+            <button class="btn btn--ghost btn--sm results__filter-btn" type="button" data-filters-open aria-controls="filters">
+              <Icon name="filter" />Filters<span class="results__filter-n" data-filter-count hidden></span>
+            </button>
+            <label class="results__sort">
+              <span>Sort</span>
+              <select id="ls-sort" name="sort">
+                <option value="newest">Newest first</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+                <option value="revenue-desc">Revenue: high to low</option>
+                <option value="cash-desc">Cash flow: high to low</option>
+              </select>
+            </label>
+            <div class="view-toggle" role="group" aria-label="Layout">
+              <button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><Icon name="grid" /></button>
+              <button type="button" data-view="list" aria-pressed="false" aria-label="List view"><Icon name="list" /></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="biz-grid" data-results data-view-mode="grid">
+          {listings.map((l) => <ListingCard listing={l} headingLevel="h2" />)}
+        </div>
+
+        <div class="results__empty" data-results-empty hidden>
+          <span class="card__icon"><Icon name="search" /></span>
+          <h2>No businesses match these filters.</h2>
+          <p>Try widening the price range or choosing another location. New businesses are listed every week.</p>
+          <button class="btn btn--primary btn--sm" type="button" data-filters-reset>Clear all filters</button>
+        </div>
+
+        <div class="results__more">
+          <button class="btn btn--ghost" type="button" data-show-more hidden>Show more businesses</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--flush-top">
+    <div class="container grid-3 listings-ctas">
+      <div class="card card--feature">
+        <span class="card__icon"><Icon name="search" /></span>
+        <h3>Not finding the right fit?</h3>
+        <p>Tell us what you are looking for. Many businesses are sold confidentially before they are ever listed.</p>
+        <a class="link-arrow" href="/contact-us/">Register as a buyer<Icon name="arrow" /></a>
+      </div>
+      <div class="card">
+        <span class="card__icon"><Icon name="tag" /></span>
+        <h3>Thinking of selling?</h3>
+        <p>Get a confidential valuation conversation and learn how we market businesses to qualified buyers.</p>
+        <a class="link-arrow" href="/contact-us/">Talk to an advisor<Icon name="arrow" /></a>
+      </div>
+      <div class="card">
+        <span class="card__icon"><Icon name="shield" /></span>
+        <h3>Confidential by default</h3>
+        <p>Business names and exact locations are shared only after a buyer signs a non-disclosure agreement.</p>
+        <a class="link-arrow" href="/about-us/">How we work<Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import '../../scripts/listings.js';
+  </script>
+</Base>

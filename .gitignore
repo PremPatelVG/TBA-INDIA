@@ -1,2 +1,3 @@
-.netlify/
-.well-known/
+node_modules/
+dist/
+.astro/
