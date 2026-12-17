@@ -637,7 +637,8 @@ function menuCheckListings() {
   const msg = feed.listings.length + ' listing(s) are on the website.' +
     (feed.hidden ? '\n' + feed.hidden + ' hidden (Sold or Draft).' : '') +
     (feed.problems.length ? '\n\nThese rows are NOT on the website until fixed:\n• ' + feed.problems.join('\n• ')
-                          : '\n\nNo problems found.');
+                          : '\n\nNo problems found.') +
+    ((feed.warnings || []).length ? '\n\nPhotos to fix (the listing is shown without them):\n• ' + feed.warnings.join('\n• ') : '');
   ui.alert('Check listings', msg, ui.ButtonSet.OK);
 }
 
@@ -698,7 +699,7 @@ function getPublicListings_() {
 
 function buildListingsFeed_() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LISTINGS_SHEET);
-  const feed = { ok: true, updated: new Date().toISOString(), listings: [], hidden: 0, problems: [] };
+  const feed = { ok: true, updated: new Date().toISOString(), listings: [], hidden: 0, problems: [], warnings: [] };
   if (!sheet || sheet.getLastRow() < 2) return feed;
   const values = sheet.getRange(1, 1, sheet.getLastRow(), sheet.getLastColumn()).getValues();
   const heads = values[0].map(function (h) { return String(h).replace(/\s*\*\s*$/, '').trim(); });
@@ -716,7 +717,13 @@ function buildListingsFeed_() {
     const l = result.listing;
     if (seen[l.id]) { feed.problems.push('Row ' + (r + 1) + ': Listing ID ' + l.id + ' is used twice'); continue; }
     seen[l.id] = true;
-    const linked = photoUrl_(String(got('photoLink') || '').trim());
+    const rawLink = String(got('photoLink') || '').trim();
+    const linked = photoUrl_(rawLink);
+    if (rawLink && !linked) {
+      feed.warnings.push('Row ' + (r + 1) + ' (' + l.id + '): the Photo link cannot be shown on the website' +
+        (/photos\.app\.goo\.gl|photos\.google\.com/.test(rawLink) ? ' (Google Photos links do not work)' : '') +
+        '. Put the photo in the "' + PHOTO_FOLDER_NAME + '" Drive folder named ' + l.id + '.jpg and clear the Photo link.');
+    }
     l.photos = (linked ? [linked] : []).concat((photos[l.id.toUpperCase()] || []).filter(function (u) { return u !== linked; }));
     feed.listings.push(l);
   }
@@ -833,7 +840,8 @@ function photoUrl_(link) {
     try { makePublic_(DriveApp.getFileById(m[1])); } catch (err) { /* not ours to share */ }
     return driveImageUrl_(m[1]);
   }
-  return /^https:\/\//.test(link) ? link : '';
+  // a direct image address (ends in .jpg/.png/.webp …); album and share pages such as Google Photos cannot be shown
+  return /^https:\/\/[^\s]+\.(jpe?g|png|webp|gif|avif)(\?[^\s]*)?$/i.test(link) ? link : '';
 }
 
 /* ---------- cache (values over 100 KB are split into parts) ---------- */

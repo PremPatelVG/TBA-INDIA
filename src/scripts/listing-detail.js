@@ -5,7 +5,7 @@
 
 import { inr, similar } from "../data/listings";
 import {
-  loadListings, requestedListing, findListing, cardHTML, esc, icon, industryOf, badge, assetHref, IN_PREVIEW,
+  loadListings, requestedListing, findListing, cardHTML, esc, icon, industryOf, badge, assetHref, IN_PREVIEW, fixBrokenPhotos,
 } from "./listings-data.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -71,6 +71,7 @@ function render(l, listings) {
   const photos = (l.photos || []).map(assetHref);
   if (photos.length) {
     const main = $("[data-gallery-main]");
+    main.addEventListener("error", () => { if (main.dataset.fallback !== "1") { main.dataset.fallback = "1"; $("[data-gallery]").hidden = true; } });
     main.src = photos[0];
     main.alt = `Photo of ${l.title}`;
     const thumbs = $("[data-gallery-thumbs]");
@@ -124,6 +125,7 @@ function render(l, listings) {
   const others = similar(l, listings);
   if (others.length) {
     $("[data-similar-grid]").innerHTML = others.map((o) => cardHTML(o)).join("");
+    fixBrokenPhotos($("[data-similar-grid]"));
     show("[data-similar]");
   }
 

@@ -128,3 +128,19 @@ export function cardHTML(l, headingTag = "h3") {
     </a>
   </article>`;
 }
+
+/** If a listing photo cannot load, show the industry illustration instead of a broken image. */
+export function fixBrokenPhotos(root) {
+  root.querySelectorAll(".biz-card__media--photo img").forEach((img) => {
+    const swap = () => {
+      const card = img.closest("[data-listing]");
+      const ind = industryOf({ industry: card?.dataset.industry });
+      const media = img.parentElement;
+      media.classList.remove("biz-card__media--photo");
+      media.setAttribute("aria-hidden", "true");
+      media.innerHTML = `${icon(ind.icon, "biz-card__art")}<span class="biz-card__media-icon">${icon(ind.icon)}</span>`;
+    };
+    if (img.complete && img.naturalWidth === 0) swap();
+    else img.addEventListener("error", swap, { once: true });
+  });
+}

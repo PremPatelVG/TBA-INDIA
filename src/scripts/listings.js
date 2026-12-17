@@ -3,7 +3,7 @@
    sort, view and paging over the cards.
    ============================================================ */
 
-import { loadListings, cardHTML, esc } from "./listings-data.js";
+import { loadListings, cardHTML, esc, fixBrokenPhotos } from "./listings-data.js";
 
 const PAGE_SIZE = 10;
 const grid = document.querySelector("[data-results]");
@@ -25,6 +25,7 @@ async function start() {
   }
 
   grid.innerHTML = listings.map((l) => cardHTML(l, "h2")).join("");
+  fixBrokenPhotos(grid);
   grid.setAttribute("aria-busy", "false");
 
   // industry and location choices come from what is actually listed
