@@ -1971,3 +1971,64 @@ a.info-item:hover { border-color: var(--line-2); box-shadow: var(--shadow-md); }
 .gallery__thumb[aria-pressed="false"] { opacity: .7; }
 .gallery__thumb[aria-pressed="true"] { border-color: var(--gold-600); }
 .gallery__thumb:hover { opacity: 1; }
+
+/* ============================================================
+   28. Sell a business
+   ============================================================ */
+@media (min-width: 960px) {
+  .sell-process__intro { position: sticky; top: calc(var(--header-h) + 32px); }
+}
+.confidential-panel {
+  background:
+    radial-gradient(500px 280px at 100% 0%, rgba(201, 169, 97, .25), transparent 60%),
+    linear-gradient(160deg, var(--green-800), var(--green-950));
+  border-radius: var(--r-xl);
+  color: var(--white);
+  display: grid;
+  gap: 1.1rem;
+  padding: clamp(1.75rem, 1.25rem + 2vw, 2.75rem);
+}
+.confidential-panel .card__icon { background: rgba(255, 255, 255, .1); color: var(--gold-500); }
+.confidential-panel h2 { font-family: var(--font-serif); font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); }
+.confidential-panel .check-list li { color: rgba(255, 255, 255, .9); }
+.confidential-panel .check-list .icon { background: rgba(255, 255, 255, .1); color: var(--gold-500); }
+
+.faq { border-top: 1px solid var(--line); }
+.faq__item { border-bottom: 1px solid var(--line); }
+.faq__item summary {
+  align-items: center;
+  color: var(--green-900);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  gap: 1rem;
+  justify-content: space-between;
+  list-style: none;
+  padding: 1.25rem 0;
+}
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary:hover { color: var(--green-700); }
+.faq__icon { flex: none; height: 22px; position: relative; width: 22px; }
+.faq__icon::before, .faq__icon::after {
+  background: var(--gold-600);
+  border-radius: 2px;
+  content: "";
+  height: 2px;
+  left: 3px;
+  position: absolute;
+  top: 10px;
+  transition: transform var(--dur) var(--ease);
+  width: 16px;
+}
+.faq__icon::after { transform: rotate(90deg); }
+.faq__item[open] .faq__icon::after { transform: rotate(0); }
+.faq__item p { color: var(--muted); font-size: var(--fs-md); line-height: 1.7; max-width: 68ch; padding: 0 0 1.4rem; }
+
+/* header with seven menu items: keep labels on one line */
+.primary-nav a, .header-phone { white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .primary-nav ul { gap: 0; }
+  .primary-nav a { padding: .5rem .6rem; }
+}
+@media (min-width: 1200px) and (max-width: 1439px) { .header-phone { display: none; } }

@@ -1,0 +1,243 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { INDUSTRIES } from '../data/listings';
+
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwx4P4hQuyOkYeAsI4TroWy5ImBKTWSaPi3Z_DTWtCdqQ1ayH7z428V_lF7ucH1zmZ8/exec';
+
+const reasons = [
+  { icon: 'chart', title: 'A realistic valuation', text: 'We look at your financials, assets and market to agree a price that buyers will take seriously, before anything goes to market.' },
+  { icon: 'lock', title: 'Confidential marketing', text: 'Your business is presented without its name or address, so staff, customers, suppliers and competitors do not find out.' },
+  { icon: 'users', title: 'Screened, serious buyers', text: 'Buyers sign a non-disclosure agreement and show they have the means to buy before they learn anything that identifies you.' },
+  { icon: 'merge', title: 'Negotiation and deal structure', text: 'We handle offers and counter-offers and help you weigh price against terms such as payment schedule, handover and earn-outs.' },
+  { icon: 'check', title: 'Support through closing', text: 'We coordinate due diligence with the buyer and your advisors, keeping the sale moving until the agreement is signed.' },
+  { icon: 'globe', title: 'A global network', text: 'Transworld’s 250+ offices worldwide and more than 15,000 owners helped since 1979 give your business a wider audience of buyers.' },
+];
+
+const steps = [
+  { title: 'Confidential consultation', text: 'A private conversation about your goals, timing and what a sale means for you, your family and your team.' },
+  { title: 'Business valuation', text: 'We review your financials and operations and agree an asking price and the terms you would accept.' },
+  { title: 'Prepare the sale', text: 'We put together a confidential business profile that presents your business at its best, without naming it.' },
+  { title: 'Market to qualified buyers', text: 'Your business is listed anonymously and introduced to buyers from our network and enquiries.' },
+  { title: 'Offers and negotiation', text: 'Screened buyers meet you and make offers. We negotiate price and terms on your behalf.' },
+  { title: 'Due diligence and closing', text: 'The buyer verifies the details, the agreements are signed, and we help plan the handover.' },
+];
+
+const prepare = [
+  'Financial statements and income tax returns for the last three years',
+  'GST returns and a summary of current-year sales',
+  'A list of equipment, vehicles and other assets included in the sale',
+  'Property documents or lease agreements for your premises',
+  'Business registrations, licences and certifications',
+  'Key contracts with customers, suppliers or franchisors',
+  'A staff list with roles (names can stay private for now)',
+];
+
+const faqs = [
+  { q: 'How much is my business worth?', a: 'It depends mainly on its profits and how reliably it can keep earning them without you, plus its assets, growth and industry. Your free valuation conversation gives you a realistic range based on your actual figures.' },
+  { q: 'How long does it take to sell a business?', a: 'Every sale is different. The time depends on the size and type of business, how well prepared the paperwork is, the asking price, and how quickly buyer and seller agree terms. We will give you a realistic timeline after the valuation.' },
+  { q: 'Will my employees or customers find out?', a: 'Not from us. Your business is marketed without its name or address, and only screened buyers who have signed a non-disclosure agreement receive identifying details. We agree with you when and how to tell your team.' },
+  { q: 'What does it cost?', a: 'Our fees are explained clearly in your first consultation, before you decide anything. The first conversation and the valuation discussion are free and carry no obligation.' },
+  { q: 'Do I have to stay on after the sale?', a: 'Most buyers value a short handover to meet key customers and learn the operations. How long, and on what terms, is part of the negotiation.' },
+  { q: 'Can I sell part of my business, or bring in an investor?', a: 'Yes. Besides outright sales, we advise on part-sales, mergers and bringing in strategic or financial investors. Tell us what you have in mind when you request a valuation.' },
+];
+---
+<Base
+  title="Sell Your Business | Free Confidential Valuation | TBA India"
+  description="Sell your business confidentially with TBA India. Get a realistic valuation, reach screened buyers, and get expert support from first conversation to closing."
+  path="/sell-a-business/"
+  active="sell"
+>
+  <section class="hero sell-hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow eyebrow--pill">Sell a business</p>
+        <h1 class="display">Sell your business with <em>confidence.</em></h1>
+        <p class="hero__lede">Confidential, experienced guidance from valuation to closing, so you reach the right buyer at the right price, on terms that work for you.</p>
+        <div class="hero__actions">
+          <a class="btn btn--gold" href="#valuation">Get a free valuation<Icon name="arrow" /></a>
+          <a class="btn btn--ghost-light" href="tel:+919586009183"><Icon name="phone" />+91 95860-09183</a>
+        </div>
+        <ul class="hero__trust" aria-label="Transworld at a glance">
+          <li><strong>Est. 1979</strong>in Florida, USA</li>
+          <li><strong>250+</strong>offices worldwide</li>
+          <li><strong>15,000+</strong>owners helped to sell</li>
+          <li><strong>100%</strong>confidential first discussions</li>
+        </ul>
+      </div>
+      <div class="hero__visual">
+        <div class="hero__frame">
+          <img src="/assets/images/about-owner-advisory.webp" alt="Advisors reviewing business plans with an owner" width="1200" height="800" fetchpriority="high" />
+        </div>
+        <div class="hero-chip hero-chip--a">
+          <span class="hero-chip__icon"><Icon name="lock" /></span>
+          <div><strong>NDA first</strong><span>Buyers sign before learning who you are</span></div>
+        </div>
+        <div class="hero-chip hero-chip--b">
+          <span class="hero-chip__icon"><Icon name="clock" /></span>
+          <div><strong>24 hrs</strong><span>Typical response target</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Why sell with TBA India</p>
+        <h2 class="h2">You cannot put a “For Sale” sign in the window.</h2>
+        <p>Selling a business means finding a serious buyer without unsettling your staff, customers or suppliers. A broker with deep experience runs the whole transaction for you, so you get the most for your business while you keep running it.</p>
+      </div>
+      <div class="grid-3" data-reveal-group>
+        {reasons.map((r) => (
+          <div class="card" data-reveal>
+            <span class="card__icon"><Icon name={r.icon} /></span>
+            <h3>{r.title}</h3>
+            <p>{r.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container split" style="align-items:start">
+      <div class="split__copy sell-process__intro" data-reveal>
+        <p class="eyebrow">How it works</p>
+        <h2 class="h2">The selling process, step by step.</h2>
+        <p>Every sale is different, but most follow these six stages. Your advisor guides you through each one and keeps you informed at every step.</p>
+        <a class="btn btn--primary" href="#valuation">Start with a free valuation<Icon name="arrow" /></a>
+      </div>
+      <ol class="steps" data-reveal-group aria-label="The selling process">
+        {steps.map((s) => (
+          <li class="step" data-reveal><div><h3>{s.title}</h3><p>{s.text}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div class="confidential-panel" data-reveal>
+        <span class="card__icon"><Icon name="shield" /></span>
+        <h2>How we protect your confidentiality</h2>
+        <ul class="check-list">
+          <li><Icon name="check" />Your business is listed without its name, logo or exact address.</li>
+          <li><Icon name="check" />Buyers sign a non-disclosure agreement before receiving details.</li>
+          <li><Icon name="check" />We check that buyers are serious and able to fund the purchase.</li>
+          <li><Icon name="check" />You decide when to meet a buyer and when to tell your team.</li>
+        </ul>
+      </div>
+      <div class="split__copy" data-reveal>
+        <p class="eyebrow">Getting ready</p>
+        <h2 class="h2">What to have at hand.</h2>
+        <p>You do not need everything for the first conversation, but having these ready speeds up the valuation and makes your business more attractive to buyers.</p>
+        <ul class="check-list">
+          {prepare.map((p) => <li><Icon name="check" />{p}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--mint" id="valuation">
+    <div class="container contact-grid">
+      <div class="contact-aside" data-reveal>
+        <p class="eyebrow">Free and confidential</p>
+        <h2 class="h2">Request a business valuation.</h2>
+        <p>Tell us a little about your business. An advisor will call you within one business day to arrange a confidential conversation, with no obligation to sell.</p>
+        <ul class="info-list">
+          <li><a class="info-item" href="tel:+919586009183"><span class="card__icon"><Icon name="phone" /></span><div><small>Prefer to talk?</small><span>+91 95860-09183</span></div></a></li>
+          <li><a class="info-item" href="mailto:indiaops@tbaindia.in"><span class="card__icon"><Icon name="mail" /></span><div><small>Email</small><span>indiaops@tbaindia.in</span></div></a></li>
+          <li><div class="info-item"><span class="card__icon"><Icon name="lock" /></span><div><small>Your details</small><span>Seen only by TBA India advisors</span></div></div></li>
+        </ul>
+      </div>
+
+      <div class="form-card" data-reveal>
+        <div class="form-card__head">
+          <h2>About your business</h2>
+          <p>Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
+        </div>
+        <form class="form-grid" name="sell-valuation" method="POST" data-contact-form data-summary
+              data-sheet-endpoint={ENDPOINT} data-sheet-token="">
+          <input type="hidden" name="interest" value="Sell a Business: valuation request" />
+          <p class="hidden" aria-hidden="true"><label>Do not fill this field<input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+          <label class="field"><span>First name <em>*</em></span><input id="sv-first" name="first_name" type="text" autocomplete="given-name" required /></label>
+          <label class="field"><span>Last name <em>*</em></span><input id="sv-last" name="last_name" type="text" autocomplete="family-name" required /></label>
+          <label class="field"><span>Email <em>*</em></span><input id="sv-email" name="email" type="email" autocomplete="email" required /></label>
+          <label class="field"><span>Phone <em>*</em></span><input id="sv-phone" name="phone" type="tel" autocomplete="tel" required /></label>
+          <label class="field"><span>Industry <em>*</em></span>
+            <select id="sv-industry" name="industry" data-label="Industry" required>
+              <option value="">Choose one</option>
+              {Object.keys(INDUSTRIES).map((i) => <option>{i}</option>)}
+              <option>Other</option>
+            </select>
+          </label>
+          <label class="field"><span>City <em>*</em></span><input id="sv-city" name="city" type="text" autocomplete="address-level2" data-label="City" required /></label>
+          <label class="field"><span>Annual revenue</span>
+            <select id="sv-revenue" name="revenue" data-label="Annual revenue">
+              <option value="">Prefer not to say</option>
+              <option>Under ₹1 Cr</option><option>₹1 – 5 Cr</option><option>₹5 – 25 Cr</option>
+              <option>₹25 – 100 Cr</option><option>₹100 – 200 Cr</option><option>Over ₹200 Cr</option>
+            </select>
+          </label>
+          <label class="field"><span>Years in business</span><input id="sv-years" name="years" type="number" min="0" max="200" inputmode="numeric" data-label="Years in business" /></label>
+          <label class="field field--full"><span>When would you like to sell?</span>
+            <select id="sv-timing" name="timing" data-label="Timing">
+              <option value="">Not sure yet</option>
+              <option>As soon as possible</option><option>Within 6 months</option><option>In 6 to 12 months</option>
+              <option>In more than a year</option><option>Just exploring my options</option>
+            </select>
+          </label>
+          <label class="field field--full"><span>Anything else we should know?</span><textarea id="sv-message" name="message" rows="4" data-label="Notes" placeholder="For example: part-sale, bringing in an investor, or succession in the family."></textarea></label>
+          <p class="form-error hidden" data-form-error role="alert">We could not send your request. Please call +91 95860-09183 or email indiaops@tbaindia.in.</p>
+          <div class="form-foot">
+            <small><Icon name="shield" />Your details are kept strictly confidential.</small>
+            <button class="btn btn--primary" type="submit" data-submit-button><span data-submit-label>Request my valuation</span><Icon name="arrow" /></button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="section-head section-head--center" data-reveal>
+        <p class="eyebrow">Questions sellers ask</p>
+        <h2 class="h2">Frequently asked questions</h2>
+      </div>
+      <div class="faq" data-reveal>
+        {faqs.map((f) => (
+          <details class="faq__item">
+            <summary>{f.q}<span class="faq__icon" aria-hidden="true"></span></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--flush-top">
+    <div class="container">
+      <div class="cta" data-reveal>
+        <div style="display:grid;gap:1rem">
+          <p class="eyebrow">Ready when you are</p>
+          <h2>Find out what your business is worth.</h2>
+          <p>A confidential conversation with an advisor costs nothing and commits you to nothing.</p>
+        </div>
+        <div class="cta__actions">
+          <a class="btn btn--gold" href="#valuation">Get a free valuation<Icon name="arrow" /></a>
+          <a class="btn btn--ghost-light" href="/buy-a-business/">See businesses for sale</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="success-title" data-success-modal>
+    <div class="modal">
+      <span class="modal__icon"><Icon name="check" /></span>
+      <h2 id="success-title">Request received</h2>
+      <p>Thank you. A TBA India advisor will call you within one business day to arrange your confidential valuation conversation.</p>
+      <button class="btn btn--primary" type="button" data-close-modal>Close</button>
+    </div>
+  </div>
+</Base>

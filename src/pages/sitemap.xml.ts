@@ -2,7 +2,7 @@ const SITE = 'https://tbaindia.in';
 // Public pages only: the hidden registration page and 404 are left out.
 // Individual listings come from the Google Sheet at run time, so they are
 // reached through /buy-a-business/ rather than listed here.
-const PAGES = ['/', '/about-us/', '/buy-a-business/', '/our-leadership-team/', '/tba-news/', '/contact-us/',
+const PAGES = ['/', '/about-us/', '/buy-a-business/', '/sell-a-business/', '/our-leadership-team/', '/tba-news/', '/contact-us/',
   '/become-an-advisor/', '/terms-and-conditions/', '/privacy-policy/', '/ada/'];
 
 export function GET() {
