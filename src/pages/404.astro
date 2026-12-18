@@ -14,4 +14,11 @@ import Icon from '../components/Icon.astro';
       </div>
     </div>
   </section>
+  <script is:inline>
+    // Listing links used to look like /buy-a-business/<slug>/. Send those to the listing page.
+    (function () {
+      var m = /^\/buy-a-business\/([^\/]+)\/?$/.exec(location.pathname);
+      if (m && m[1] !== "listing") location.replace("/buy-a-business/listing/?id=" + m[1] + location.hash);
+    })();
+  </script>
 </Base>

@@ -10,7 +10,7 @@ export type RealEstate = 'Leased' | 'Owned (included)' | 'Owned (optional)';
 
 export interface Listing {
   id: string;                 // shown to buyers, e.g. "TBA-IN-1001"
-  slug: string;               // address: /buy-a-business/<slug>/
+  slug: string;               // address: /buy-a-business/listing/?id=<slug>
   title: string;
   industry: string;           // must match a key in INDUSTRIES
   city: string;

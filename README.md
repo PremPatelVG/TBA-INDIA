@@ -45,8 +45,10 @@ adding, editing or removing a listing needs no rebuild or upload. See
 | Industry icons/colours, ₹ formatting | `src/data/listings.ts` |
 | Made-up listings for previews | `src/data/sample-listings.ts` |
 
-Listing addresses look like `/buy-a-business/tba-in-1001-precision-cnc-components-manufacturer/`;
-`.htaccess` serves all of them with the one listing page.
+Listing addresses look like
+`/buy-a-business/listing/?id=tba-in-1001-precision-cnc-components-manufacturer`,
+which works on any web server. Older `/buy-a-business/<slug>/` links are
+forwarded there by the 404 page.
 To build a preview with the sample listings instead of the live sheet:
 `PUBLIC_LISTINGS_SOURCE=sample npm run build`.
 
@@ -57,7 +59,9 @@ hidden `.htaccess` file) to the web root, replacing the old files.
 
 - **Apache / cPanel:** works as is; `.htaccess` adds permanent redirects from
   the old `.html` addresses and the custom 404 page.
-- **Nginx:** add to the server block:
+- **Nginx (tbaindia.in runs on nginx):** the site works without changes; old
+  `.html` links forward through small pages in the upload. Optionally add to
+  the server block:
 
   ```nginx
   location / { try_files $uri $uri/ =404; }

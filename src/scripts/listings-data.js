@@ -41,14 +41,15 @@ export async function loadListings() {
 }
 
 /* ---- addresses ----
-   Live site: /buy-a-business/<slug>/ (the server sends every such address to
-   the one listing page). The claude.ai preview cannot do that, so pages there
+   Live site: /buy-a-business/listing/?id=<slug>. This works on any web server
+   (Apache or nginx) without special rules. Older /buy-a-business/<slug>/
+   links are forwarded there by the 404 page. The claude.ai preview cannot do that, so pages there
    carry data-root and use listing/index.html#<slug>. */
 const ROOT = document.documentElement.dataset.root;
 export const IN_PREVIEW = ROOT !== undefined;
 
 export function listingHref(slug) {
-  return IN_PREVIEW ? `${ROOT}buy-a-business/listing/index.html#${encodeURIComponent(slug)}` : `/buy-a-business/${slug}/`;
+  return IN_PREVIEW ? `${ROOT}buy-a-business/listing/index.html#${encodeURIComponent(slug)}` : `/buy-a-business/listing/?id=${encodeURIComponent(slug)}`;
 }
 
 export function assetHref(path) {

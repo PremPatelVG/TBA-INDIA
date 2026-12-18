@@ -54,7 +54,7 @@ function render(l, listings) {
   setMeta("og:description", description, "property");
   setMeta("twitter:title", title);
   setMeta("twitter:description", description);
-  const canonical = `https://tbaindia.in/buy-a-business/${l.slug}/`;
+  const canonical = `https://tbaindia.in/buy-a-business/listing/?id=${encodeURIComponent(l.slug)}`;
   document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);
   setMeta("og:url", canonical, "property");
 

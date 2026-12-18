@@ -1,6 +1,6 @@
 ---
-// One page for every listing. On the live site /buy-a-business/<slug>/ is sent
-// here by .htaccess; the script finds the listing in the Google Sheet feed and
+// One page for every listing, opened as /buy-a-business/listing/?id=<slug>
+// (works on Apache and nginx alike). The script finds the listing in the Google Sheet feed and
 // fills the page in (src/scripts/listing-detail.js).
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
